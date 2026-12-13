@@ -7,9 +7,13 @@
 // then `Plan: PASS` or `Plan: FAIL`, and exits 0 only on `Plan: PASS` (1 on `Plan: FAIL`; 2 with no file to read).
 //   node check-plan.mjs <page>.html
 // The plan page instead: one line, `Page: PASS` or `Page: FAIL: <reasons>`, exit 0 only on `Page: PASS` (checkPage).
+//   node check-plan.mjs BRIEF_<NAME>.md
+// A brief instead, by the ate-idea skill's check (../ate-idea/check-brief.mjs): ATE's shell guard lets this one command
+// through and no other, so both skills check a brief with it.
 import { readFileSync, realpathSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BRIEF_FILE, checkBrief } from '../ate-idea/check-brief.mjs';
 
 const HEADING = /^### Phase (\d+): (.+)$/;
 // A field line: at column 0, `- <Label>: <value>`. A label that is not one of these is no field line.
@@ -234,8 +238,8 @@ if (startedHere()) {
     console.error(`check-plan: cannot read ${file}: ${error.code ?? error.message}`);
     process.exit(2);
   }
-  // One file, as the add-on's shell guard lets the checker through: a page by its name, else a plan.
-  const result = /\.html$/i.test(file) ? checkPage(text) : checkPlan(text);
+  // One file, as the add-on's shell guard lets the checker through: a page or a brief by its name, else a plan.
+  const result = /\.html$/i.test(file) ? checkPage(text) : BRIEF_FILE.test(file) ? checkBrief(text, basename(file)) : checkPlan(text);
   console.log(result.lines.join('\n'));
   process.exit(result.pass ? 0 : 1);
 }

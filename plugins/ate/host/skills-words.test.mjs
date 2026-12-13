@@ -35,10 +35,11 @@ test('PUB P17: S the phase skill\'s large change pauses with the operator\'s wor
   assert.ok(line.includes('tripwire'), "the line says the resume cannot lift the tripwire's halt");
 });
 
-test('PUB P17: S the phase, plan, refine-plan and verify-dev-env skills name no retired typed verb', () => {
+test('PUB P17: S the phase, plan, refine-plan, verify-dev-env and idea skills name no retired typed verb', () => {
   const RETIRED = ['/ate answer', '/ate unlock', '/ate hours', '/ate yolo', '/ate disarm', '/ate practice'];
-  const files = ['ate-phase', 'ate-plan', 'ate-refine-plan', 'ate-verify-dev-env'].flatMap((skill) => filesOf(join(SKILLS, skill)));
-  assert.ok(files.length >= 4 && files.some((file) => file.endsWith(join('ate-phase', 'SKILL.md'))), 'the four skills\' files are read');
+  // Phase 24 slice A1: the idea skill is the fifth.
+  const files = ['ate-phase', 'ate-plan', 'ate-refine-plan', 'ate-verify-dev-env', 'ate-idea'].flatMap((skill) => filesOf(join(SKILLS, skill)));
+  assert.ok(files.length >= 5 && ['ate-phase', 'ate-idea'].every((skill) => files.some((file) => file.endsWith(join(skill, 'SKILL.md')))), 'the five skills\' files are read');
   for (const file of files) {
     for (const verb of RETIRED) assert.ok(!textOf(file).includes(verb), `${file.slice(SKILLS.length + 1)} names the retired ${verb}`);
   }

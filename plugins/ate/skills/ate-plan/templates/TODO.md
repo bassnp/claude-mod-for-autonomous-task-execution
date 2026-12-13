@@ -1,5 +1,6 @@
 # TODO_«NAME»
 > Created «date» · Records: todo-ops/«NAME»/ · Run it with: /ate run «NAME»
+> Drawn from: «BRIEF_<NAME>.md · Build with Sonnet: <yes or no, as the brief says>: only where the plan was drawn from a brief; else delete this line»
 
 ## Deadlines (two dates only)
 - Final deadline: «the date everything is due by, with its time and zone where the operator gave them, in the operator's words; or: none set, as soon as possible»
