@@ -272,3 +272,80 @@ test('PUB P24: A1 a file named BRIEF_x.md that is not a brief fails the check, a
     assert.match(missing.stderr, /cannot read/);
   });
 });
+
+// The ate-idea skill's words (the kit cannot read a skill): read inside each test, so a missing file fails each test on
+// its own assertion. A skill's words cannot show a model's behaviour; the phase's live probe does that.
+const IDEA_SKILL = join(IDEA, 'SKILL.md');
+const frontOf = (text) => {
+  const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
+  return Object.fromEntries(block.split('\n').map((line) => /^([a-z-]+): (.*)$/.exec(line)).filter(Boolean).map(([, key, value]) => [key, value.replace(/^"(.*)"$/, '$1')]));
+};
+const BANNERS = ['⏸️', '🛑', '🟡', '🔵', '⏳', '🟢'];
+
+test('PUB P24: A1 the idea skill is started by /ate idea or by plain words: its front matter names it, says when to use it and takes the idea as its argument', () => {
+  const front = frontOf(textOf(IDEA_SKILL));
+  assert.deepEqual(Object.keys(front).sort(), ['argument-hint', 'description', 'name']);
+  assert.equal(front.name, 'ate-idea');
+  assert.equal(front['argument-hint'], '[idea]');
+  assert.ok(front.description.includes('Use on /ate idea, or when the operator asks to write a brief'), front.description);
+  assert.ok(front.description.includes('BRIEF_<NAME>.md'), front.description);
+  assert.ok(textOf(IDEA_SKILL).includes('The idea, as the operator gave it: $ARGUMENTS'), 'the idea as typed');
+});
+
+test("PUB P24: A1 the idea skill writes the brief's thirteen sections from its template, each required", () => {
+  const text = textOf(IDEA_SKILL);
+  assert.ok(text.includes('`${CLAUDE_SKILL_DIR}/templates/BRIEF.md`'), 'the template by its path');
+  assert.ok(text.includes("its thirteen sections are the brief's, each required: the goal; what done looks like; what is out; the stack; the style reference, by path; the keys, by name, each with what it is for and its narrowest scope; what the operator tries at the end; the deadline; the hours to reach them; the small choices ATE may settle; the plan's switches; whether Sonnet builds; and where the brief is silent."), 'the thirteen');
+  assert.ok(text.includes('Keep every heading; replace every `«...»` with the answer or delete its line.'), 'every heading kept');
+});
+
+test("PUB P24: A1 the idea skill never writes a key's value: it says in one line that the value belongs in the operator's environment, and writes the name only", () => {
+  const text = textOf(IDEA_SKILL);
+  assert.ok(text.includes("**Never a key's value.** A key is named in the brief, never its value: where the operator pastes or types one, say in one line that the value belongs in their environment, never in a file or the chat, write the key's name only, and never repeat the value, in a reply, the brief or a command."), 'never a value');
+});
+
+test('PUB P24: A1 the idea skill is for any kind of project a coding agent can do, with no section for a website alone', () => {
+  const text = textOf(IDEA_SKILL);
+  assert.ok(text.includes('A brief is for any work a coding agent can do, not only a website: a command-line tool, a data clean-up, a refactor, a library, a script, a service.'), 'any kind');
+  assert.ok(text.includes('No section is for a website alone: where nothing applies, the stack and the style reference read `none`'), 'none where nothing applies');
+});
+
+test('PUB P24: A1 the idea skill asks one question a round, hardest to undo first, its recommended option first, and asks nothing the idea already answers', () => {
+  const text = textOf(IDEA_SKILL);
+  for (const line of [
+    '**A round is one question,** on one section the idea leaves open, hardest to undo first',
+    'your recommended option first, marked as recommended, with its reason in a few words',
+    'Settle from the idea and the project what they make plain, and ask nothing the idea already answers.',
+    '**An idea that answers every section is written straight to the brief, with no question.**',
+    'A goal, a key and what the operator tries at the end are never settled for them: only their own answer, or `not decided`.',
+  ]) assert.ok(text.includes(line), line);
+});
+
+test('PUB P24: A1 the idea skill checks the brief with the plan checker\'s one command, alone on its line, until it prints Brief: PASS', () => {
+  const text = textOf(IDEA_SKILL);
+  assert.ok(text.includes('\n```\nnode "${CLAUDE_SKILL_DIR}/../ate-plan/check-plan.mjs" BRIEF_<NAME>.md\n```\n'), 'the one command, as a block of its own');
+  assert.ok(text.includes('Fix every fault in the brief, never in the checker, and run it again until it prints `Brief: PASS`.'), 'until PASS');
+  assert.ok(!text.includes('check-brief.mjs'), "the brief check's own path, which ATE's guard refuses, is never the command");
+});
+
+test('PUB P24: A1 the idea skill ends with one stop and one click: plan it now by the Skill tool, or the one paste line /ate plan <NAME>', () => {
+  const text = textOf(IDEA_SKILL);
+  const end = text.slice(text.indexOf('## 5. The end: one stop, one click'));
+  assert.ok(end.length > 40, 'the end has its section');
+  for (const line of [
+    'Then offer the next step so that going on takes one click or one paste line',
+    'its first option, marked as recommended, **plans it now**: on that pick, start the `ate-plan` skill with the Skill tool in the same turn (skill `ate:ate-plan`, args the brief\'s `<NAME>`)',
+    'its second, **not now**: end the turn with the one paste line `/ate plan <NAME>`.',
+    'Where it has none, end the turn with those lines and, last, the one paste line `/ate plan <NAME>`.',
+  ]) assert.ok(end.includes(line), line);
+});
+
+test('PUB P24: A1 the idea skill ends with no banner, plans and builds nothing, and is not started in a run going here', () => {
+  const text = textOf(IDEA_SKILL);
+  for (const line of [
+    'No turn of this skill ends with a banner: it is planning\'s kind, not a phase of a run.',
+    'It writes the brief and nothing else: it never plans, builds, installs or starts a run.',
+    'While a run is armed and going in this window (not paused or halted), this skill is not started, and ATE refuses the start, typed or your own, as it refuses planning\'s.',
+  ]) assert.ok(text.includes(line), line);
+  for (const banner of BANNERS) assert.ok(!text.includes(banner), banner);
+});
