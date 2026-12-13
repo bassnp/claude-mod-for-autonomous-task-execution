@@ -20,7 +20,7 @@ Refine may run again at any time but while a run is armed and going in this wind
 
 ## 1. Read the plan as it stands
 
-Read `TODO_<NAME>.md` and `todo-ops/<NAME>/`: `DECISIONS.md`, `PLANNING.md` (the critic's findings, Phase 0's commands, and any `## Refine` from an earlier run), `LEDGER.md`, `RESUME.md` (its `Plan page:` line) and the page `plan.html`. Where an earlier refine's finding was answered and the plan has not changed under it, it stays answered: ask nothing twice. Where a run of this plan is armed (ATE's band or `/ate status` says so), refine works only on phases not yet started; a change that would touch a started phase is put to the operator first, never made here.
+Read `TODO_<NAME>.md` and `todo-ops/<NAME>/`: `DECISIONS.md`, `PLANNING.md` (the critic's findings, Phase 0's commands, and any `## Refine` from an earlier run), `LEDGER.md`, `RESUME.md` (its `Plan page:` line) and the page `plan.html`. Where its head names a brief (`Drawn from:`), check the brief and read it too, as the plan skill's §1 says: what it says now that the plan does not is a change the operator asked, settled with them in §3 and made to the plan. Where an earlier refine's finding was answered and the plan has not changed under it, it stays answered: ask nothing twice. Where a run of this plan is armed (ATE's band or `/ate status` says so), refine works only on phases not yet started; a change that would touch a started phase is put to the operator first, never made here.
 
 ## 2. Attack the plan
 
