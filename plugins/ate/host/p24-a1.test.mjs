@@ -392,7 +392,7 @@ test("PUB P24: A1 the plan skill asks only what the brief leaves open, and with 
   for (const line of [
     '- **Ask only what the brief leaves open.**',
     "record each the plan rests on as a MADE row of `DECISIONS.md` in the brief's words, its author `operator (BRIEF_<NAME>.md)`, and ask only what it leaves open: a section that reads `not decided`, and, where its answer for what it is silent on is `ask me`, what it does not say.",
-    "Where that answer is `take the recommended option`, ask nothing the brief does not forbid you to settle: settle each question it does not answer on your recommended option, record it as a MADE row whose author is `planner: the brief's standing answer`, and cite that row wherever the plan uses the choice.",
+    "Where that answer is `take the recommended option`, ask nothing the brief does not forbid you to settle (a section that reads `not decided` forbids it): settle each question it is silent on with your recommended option, record it as a MADE row whose author is `planner: the brief's standing answer`, and cite that row wherever the plan uses the choice.",
   ]) assert.ok(talk.includes(line), line);
 });
 
