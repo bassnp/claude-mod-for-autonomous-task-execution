@@ -4938,9 +4938,10 @@ describe('decisions reserved for the operator (engine)', () => {
   const USAGE_P2 =
     'Usage: /ate arm <ledger path> [validate] [validator=<model>] [cap=<n>] [budget=<tokens|Nk>] ' +
     '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off]'
-  // The usage text an unknown verb gets: the five commands, one per line (written out here, not read from the code).
-  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): the five, none with required words.
-  const USAGE_VERBS_P2 = 'Usage:\n/ate setup\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
+  // The usage text an unknown verb gets: the six commands, one per line (written out here, not read from the code).
+  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): none with required words; Phase 24 slice A2 (DECISIONS 938):
+  // `/ate idea` the sixth, between setup and plan.
+  const USAGE_VERBS_P2 = 'Usage:\n/ate setup\n/ate idea [<idea>]\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
   const typedArm =($: Engine, words: string) =>
     $.command.run({ command: 'ate', args: `arm ${words}`, origin: { kind: 'composer' }, presentation: PRESENT })
 
@@ -5135,7 +5136,7 @@ describe('decisions reserved for the operator (engine)', () => {
     for (const origin of [...OFF_LIST, { kind: 'brand-new' }, undefined]) {
       const name = origin?.kind ?? '(none)'
       expect([name, (await from($, origin, 'arm LEDGER.md cap=9 validate')).text]).toEqual([name, REFUSED_FROM('arm', name)])
-      // A typed disarm is retired (Phase 17, slice G): from any origin it gets the five commands' usage, and runs nothing.
+      // A typed disarm is retired (Phase 17, slice G): from any origin it gets the six commands' usage, and runs nothing.
       expect([name, (await from($, origin, 'disarm')).text]).toEqual([name, USAGE_VERBS_P2])
     }
     await w.clock.advance(1000)
@@ -5191,19 +5192,20 @@ describe('decisions reserved for the operator (engine)', () => {
     expect((await from($, { kind: 'plugin', name: 'other' }, 'hello')).text).toBe(USAGE_VERBS_P2)
   })
 
-  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): the five commands.
+  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): the five commands; Phase 24 slice A2 (DECISIONS 938): six,
+  // `/ate idea` between setup and plan (the name kept, as older planted bugs find the test by it).
   test("PUB P15: L4-4 an unknown verb's reply names the five commands, one per line, and no /ate arm", async ($, on) => {
     world(on, { [LEDGER]: ledgerAt(1, 0) })
     await $.session.start(START)
     const text = String((await from($, { kind: 'composer' }, 'stauts')).text)
-    expect(text.split('\n')).toEqual(['Usage:', '/ate setup', '/ate plan [<goal>]', '/ate refine-plan [<NAME>]', '/ate run [<NAME>]', '/ate status', 'Everything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'])
+    expect(text.split('\n')).toEqual(['Usage:', '/ate setup', '/ate idea [<idea>]', '/ate plan [<goal>]', '/ate refine-plan [<NAME>]', '/ate run [<NAME>]', '/ate status', 'Everything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'])
     expect([text.includes('/ate arm'), text.includes('validator=')]).toEqual([false, false])
   })
 
   test("PUB P15: L4-4 a wrong word after a verb: a retired verb with any words gets the five commands' usage, setup gets its own usage line, and an arm keeps its own form", async ($, on) => {
     world(on, { [LEDGER]: ledgerAt(1, 0) })
     await $.session.start(START)
-    // A retired verb typed with any words gets the five commands' usage (Phase 17, slice G).
+    // A retired verb typed with any words gets the six commands' usage (Phase 17, slice G).
     for (const [args, line] of [['yolo of', USAGE_VERBS_P2], ['yolo on off', USAGE_VERBS_P2], ['setup now', 'Usage: /ate setup [undo]']] as Array<[string, string]>) {
       expect([args, (await from($, { kind: 'composer' }, args)).text]).toEqual([args, line])
     }
@@ -5211,7 +5213,8 @@ describe('decisions reserved for the operator (engine)', () => {
     expect((await typedArm($, 'cap=3')).text).toBe(USAGE_P2)
   })
 
-  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): the five commands, none with required words.
+  // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): the five commands, none with required words; Phase 24 slice
+  // A2 (DECISIONS 938): six, `/ate idea` between setup and plan (the name kept, as older planted bugs find the test by it).
   test("PUB P15: L4-4 the slash menu's hint names the five commands in their order, and its description says what ATE is", async ($, on) => {
     const menus: Array<{ description: unknown; argumentHint: unknown }> = []
     const raw = on as unknown as (...args: unknown[]) => unknown
@@ -5228,7 +5231,7 @@ describe('decisions reserved for the operator (engine)', () => {
     await $.session.start(START)
     expect(menus).toEqual([{
       description: 'Autonomous Task Execution: runs a written plan phase by phase, with a checker per phase',
-      argumentHint: 'setup | plan [<goal>] | refine-plan [<NAME>] | run [<NAME>] | status',
+      argumentHint: 'setup | idea [<idea>] | plan [<goal>] | refine-plan [<NAME>] | run [<NAME>] | status',
     }])
   })
 
@@ -5315,7 +5318,7 @@ describe('decisions reserved for the operator (engine)', () => {
 
   // Since Phase 3 (design note 1, item 8) a press in this session's own band is this session's act: refused while
   // another session holds the run on a live lease.
-  // The band has no Disarm button (S10k, v6-plan §5), and a typed disarm gets the five commands' usage in this session
+  // The band has no Disarm button (S10k, v6-plan §5), and a typed disarm gets the six commands' usage in this session
   // too, while another session holds the loop on a live lease.
   test("ATE P2: 4d the band draws no Disarm; a typed disarm in this session gets the five commands' usage while another session holds the loop on a live lease, and the loop stands", async ($, on) => {
     const w = world(on, { [LEDGER]: ledgerAt(2, 1) }, undefined, heldBy(5_000))
@@ -5323,7 +5326,7 @@ describe('decisions reserved for the operator (engine)', () => {
     const ui = await $.ui.mount(BAND)
     expect(await ui.find({ key: 'disarm' })).toBe(undefined)
     await ui.unmount()
-    // A typed disarm is retired (Phase 17, slice G): the five commands' usage, and the loop stands.
+    // A typed disarm is retired (Phase 17, slice G): the six commands' usage, and the loop stands.
     expect((await from($, { kind: 'composer' }, 'disarm')).text).toBe(USAGE_VERBS_P2)
     expect([(await stateOf($)).armed, eventsOf(w, 'disarm')]).toEqual([true, []])
   })

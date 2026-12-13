@@ -3,7 +3,7 @@
 import { expect, test as kitTest } from 'claude-code/testing'
 import {
   test, world, START, ROOT, LEDGER, ledgerAt, linesA, loopB, kicksB, filesA, armA, endsA, reloadsLoseTimers, filesB, block, CATEGORIES_D, RECORD_B, recordA, phaseA,
-  BACKLOG, backlogE, RUN_LEDGER, bandC, USAGE_FIVE, HALTED_B, RUN_DIR, ateA, callAA, rowB, raiseA, itemB, boxE, beforeAA, enterT, LAYOUT_D,
+  BACKLOG, backlogE, RUN_LEDGER, bandC, USAGE_SIX, HALTED_B, RUN_DIR, ateA, callAA, rowB, raiseA, itemB, boxE, beforeAA, enterT, LAYOUT_D,
 } from './kit'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
@@ -797,5 +797,5 @@ kitTest("PUB P17: F the kit's arm option: an option the manifest never declares,
 })
 kitTest("PUB P17: F the kit's arm option: without it, the typed /ate arm is answered with the usage text and changes and logs nothing", { options: { yolo: false } }, async ($, on) => {
   const w = world(on, filesA())
-  expect(await typedArmF($, w)).toEqual({ text: USAGE_FIVE, same: true, stored: null })
+  expect(await typedArmF($, w)).toEqual({ text: USAGE_SIX, same: true, stored: null })
 })

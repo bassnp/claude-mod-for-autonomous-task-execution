@@ -149,7 +149,7 @@ test("PUB P13: note 4's words: a chat answer goes through mcp__ate__ate_change's
 });
 
 test("PUB P13: note 4's words: the rulebook names the box and the chat as the ways to answer, hands the operator no command as the way to answer, and no line of it names /ate answer", () => {
-  // The typed `/ate answer` gets the five commands' usage, so no line names it.
+  // The typed `/ate answer` gets the six commands' usage, so no line names it.
   const ways = "in the box or in their own words in the chat";
   assert.ok(rulebook6().includes(`The operator answers an item ${ways}, and ATE's quiet timer settles a choice the operator leaves.`), "the rulebook's section 6 names the ways where it names the backlog tool");
   const ban = 'never hand the operator a command as the way to answer.';

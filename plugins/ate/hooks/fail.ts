@@ -75,9 +75,9 @@ export function commandFailed(later: Later, e: { args: string }, next: Caught<un
   return { text: reply(`ATE · /ate${verb === '' ? '' : ` ${verb}`} failed`, `${why(next.error)}. ${look === null ? 'Nothing changed.' : `It may have stopped part-way: ${look}.`}`) }
 }
 
-// `command.run{ate:ate-plan}`, the planning skill typed by its name, and `command.run{ate:ate-refine-plan}`, the refine
-// skill's: where the guard had not passed it on, the command answers that it failed, so a failed guard never starts a
-// planning turn in an armed run; where it had, it goes on.
+// `command.run{ate:ate-plan}`, the planning skill typed by its name, `command.run{ate:ate-refine-plan}`, the refine
+// skill's, and `command.run{ate:ate-idea}`, the idea skill's: where the guard had not passed it on, the command answers
+// that it failed, so a failed guard never starts a planning turn in an armed run; where it had, it goes on.
 export function planSkillFailed<R>(later: Later, e: { args: string }, next: Caught<R>, skill = 'ate:ate-plan') {
   tell(later, next.error, { hook: `command.run{${skill}}`, halt: false, reason: failedOn(`command.run{${skill}}`, next.error) })
   if (next.called) return next(e as never)

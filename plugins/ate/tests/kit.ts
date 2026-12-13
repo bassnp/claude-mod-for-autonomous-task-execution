@@ -700,8 +700,9 @@ export const LEDGER_A = [
 export const DECISIONS_A = ['# DECISIONS — RUN (append-only)', '| Date | Decision | Status (MADE / PENDING) | Who / evidence |', '|---|---|---|---|', '', '*Append-only.*', ''].join('\n')
 export const filesA = () => ({ [`${ROOT}/TODO_RUN.md`]: PLAN, [RUN_LEDGER]: LEDGER_A, [`${RUN_DIR}/DECISIONS.md`]: DECISIONS_A })
 export const ateA = ($: Engine, args: string) => $.command.run({ command: 'ate', args, origin: { kind: 'composer' }, presentation: PRESENT })
-// The usage of the five commands, which an unknown verb and a retired one typed get (DECISIONS 561; Phase 17, slice G).
-export const USAGE_FIVE = 'Usage:\n/ate setup\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
+// The usage of the six commands, which an unknown verb and a retired one typed get (DECISIONS 561; Phase 17, slice G;
+// Phase 24 slice A2: `/ate idea` the sixth, DECISIONS 938).
+export const USAGE_SIX = 'Usage:\n/ate setup\n/ate idea [<idea>]\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
 // A hot reload's lost timers (Phase 13, slice S13h-2): the host cancels a module's timers at a reload, and the kit's clock
 // keeps them. A test that calls this before its world models the loss: `clock.after`'s event holds its `ms` alone, and the
 // engine runs the add-on's callback once the handler's promise resolves, so each wait set before a reload the returned

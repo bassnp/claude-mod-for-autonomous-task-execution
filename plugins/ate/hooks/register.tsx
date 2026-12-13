@@ -301,13 +301,13 @@ const MANIFEST_UNMATCHED = 'ate: this edit to package.json could not be matched 
 const ON_FILE = "the operator's decision on file"
 const MANIFEST_DEPTH = 4
 const MANIFEST_CAP = 50
-// The `/ate` command's five (DECISIONS 561, 573), each in its one-line form, none with required words. The slash menu's
+// The `/ate` command's six (DECISIONS 561, 573, 938), each in its one-line form, none with required words. The slash menu's
 // hint is this list; an unknown verb, a retired one typed among them (DECISIONS 561: their acts are ATE's tool's), is
 // answered with it, one per line (`USAGE`), and changes nothing. `/ate run`'s words (design note 2, item 6) are its own
 // refusal's. `/ate arm` is not among them: an arm without its ledger or with a refused word is answered with arm's own
 // form (`ARM_USAGE`).
 const RUN_USAGE = '/ate run [<NAME>] [validator=<model>] [cap=<n>] [budget=<tokens|Nk>] [stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reset]'
-const VERB_FORMS = ['setup', 'plan [<goal>]', 'refine-plan [<NAME>]', 'run [<NAME>]', 'status']
+const VERB_FORMS = ['setup', 'idea [<idea>]', 'plan [<goal>]', 'refine-plan [<NAME>]', 'run [<NAME>]', 'status']
 // Its last line says where the retired verbs' acts went (Phase 22, L2-4): a first guess at pausing or stopping gets a way on.
 const USAGE = `Usage:\n${VERB_FORMS.map(form => `/ate ${form}`).join('\n')}\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.`
 const ARM_USAGE =
@@ -317,6 +317,8 @@ const ARM_USAGE =
 const PLAN_SKILL = 'ate:ate-plan'
 // The skill `/ate refine-plan` starts by its name (DECISIONS 561, 583).
 const REFINE_SKILL = 'ate:ate-refine-plan'
+// The skill `/ate idea` starts by its name, which writes a brief (DECISIONS 937 (4), 938).
+const IDEA_SKILL = 'ate:ate-idea'
 // The internal skill every kick that starts or goes on with phase work runs (design note 2, section 7; docs/SPEC.md L-141).
 const PHASE_SKILL = 'ate:ate-phase'
 // What a prompt the operator typed at a halt is answered with when the kick it became is the skill: the prompt is dropped,
@@ -6812,10 +6814,10 @@ let gates = 0
 // origin.
 // The answers a second session's person gives that count while another session's lease is live, the holder keeping the
 // run (C51; DECISIONS 2026-11-17; docs/SPEC.md L-238): an item's answer in the box and its Undo. And ATE's tool's `pause`
-// and `stop` there, and the planning talk, a typed `/ate plan` or `/ate refine-plan` from any origin but an SDK host's
-// (DECISIONS 557, 617 (1)): the run stays in the session that holds it, and no act takes its lease. And `hide-band` and
-// `show-band`, whose state is this machine's for the project, never the run's.
-const COUNTED_THERE = ['answer', 'undo answer', 'pause', 'stop', 'plan', 'refine-plan', 'hide-band', 'show-band']
+// and `stop` there, and the planning talk, a typed `/ate idea`, `/ate plan` or `/ate refine-plan` from any origin but an
+// SDK host's (DECISIONS 557, 617 (1), 938): the run stays in the session that holds it, and no act takes its lease. And
+// `hide-band` and `show-band`, whose state is this machine's for the project, never the run's.
+const COUNTED_THERE = ['answer', 'undo answer', 'pause', 'stop', 'idea', 'plan', 'refine-plan', 'hide-band', 'show-band']
 // And a stop's own approve and deny, and Clear halt at a halt (docs/SPEC.md L-239), read only where `resolveGate` checks
 // (`stop`).
 const COUNTED_AT_STOP = ['approve', 'deny', 'Clear halt']
@@ -6824,7 +6826,7 @@ const shownAct = (act: string) => (act === 'Clear halt' ? 'resume' : act)
 async function operatorAct($: EngineInterface, origin: string | null, verb: string, arming?: Arming, stop = false): Promise<string | null> {
   if (origin !== null && !COMMAND_ORIGINS.includes(origin)) {
     await log($, { event: 'command-refused', verb, why: 'origin', origin })
-    const may = verb === 'plan' ? 'start planning' : verb === 'refine-plan' ? 'refine a plan' : verb === 'run' ? 'start a run'
+    const may = verb === 'plan' ? 'start planning' : verb === 'refine-plan' ? 'refine a plan' : verb === 'idea' ? 'write a brief' : verb === 'run' ? 'start a run'
       : verb === 'setup' ? 'set up this project' : 'arm a loop'
     return refusedReply(verb, `it came from the origin "${origin}". Only the terminal, a phone or web client and an SDK host may ${may}`)
   }
@@ -6866,10 +6868,11 @@ async function armedHere($: EngineInterface): Promise<boolean> {
 // started by the Skill tool gets too (C45; docs/SPEC.md L-116; review C-3-2); and `/ate refine-plan`'s, whose turns end
 // without a banner as well, which the refine skill gets the same ways (DECISIONS 618 (3)). The way on is a pause, the
 // operator's ask or the session's own where the change is too large to make while the run goes (DECISIONS 545, 547).
-async function planArmed($: EngineInterface, verb: 'plan' | 'refine-plan' = 'plan'): Promise<string> {
+// And `/ate idea`'s, in planning's own words: writing a brief is planning's kind of turn (DECISIONS 938).
+async function planArmed($: EngineInterface, verb: 'plan' | 'refine-plan' | 'idea' = 'plan'): Promise<string> {
   await log($, { event: 'command-refused', verb, why: 'armed' })
-  return refusedReply(verb, `a run is going here, and a ${verb === 'plan' ? 'planning' : 'refining'} turn ends without a banner, which would halt it. ` +
-    `Pause the run first, then ${verb === 'plan' ? 'plan' : 'refine'}: the operator asks the session to pause it, or the session pauses it with ATE's tool's ` +
+  return refusedReply(verb, `a run is going here, and a ${verb === 'refine-plan' ? 'refining' : 'planning'} turn ends without a banner, which would halt it. ` +
+    `Pause the run first, then ${verb === 'refine-plan' ? 'refine' : 'plan'}: the operator asks the session to pause it, or the session pauses it with ATE's tool's ` +
     'pause where the change is too large to make while the run goes; planning and refine work while the run is paused')
 }
 
@@ -6883,6 +6886,18 @@ async function refineCommand($: EngineInterface, named: string): Promise<string>
   return reply('ATE · refine started', named === ''
     ? "the ate-refine-plan skill takes the plan this conversation named, or the project's one plan."
     : `the ate-refine-plan skill has the plan ${named}.`)
+}
+
+// `/ate idea` (DECISIONS 937 (4), 938), once its caller has passed the act's check: it starts the ate-idea skill, which
+// writes a brief, with the idea as typed, or with none: the skill takes the idea from the conversation or asks for it.
+// As `/ate plan`'s: a run armed here refuses it, the skill is started from a later event, and the `idea-started` line
+// goes through the record rule, so the idea is masked where it holds a secret's shape.
+async function ideaCommand($: EngineInterface, idea: string): Promise<string> {
+  if (await armedHere($)) return await planArmed($, 'idea')
+  await log($, { event: 'idea-started', idea })
+  $.clock.after(0, () => void $.command.run({ command: IDEA_SKILL, args: idea }).catch(noted($, 'the ate-idea skill could not be started')))
+  return reply('ATE · idea started', `${idea === '' ? 'the ate-idea skill takes the idea from this conversation, or asks for it' : 'the ate-idea skill has the idea'}: ` +
+    'it reads the project first, then asks one question a round and writes the brief.')
 }
 
 // Office hours set or cleared by ATE's tool's set (design note 4, section H; DECISIONS 560), with its via, an act its
@@ -12668,13 +12683,15 @@ export const register: Register = (on, options) => {
     if (offHere && verb !== 'setup') return { text: OFF_LINE }
     // `/ate arm` went with DECISIONS 666 (710 (D)): outside the kit it is a retired verb, and changes and logs nothing.
     if (verb === 'arm' && !kitArm) return { text: USAGE }
-    // An arm, a run, a plan and a refine are operator acts (`operatorAct`, docs/SPEC.md L-105): only from an origin on the
-    // list (any other, an unknown or a missing one too, is refused and logged with its name), and only in the session that
-    // holds the run; nothing changes.
-    if (verb === 'arm' || verb === 'run' || verb === 'plan' || verb === 'refine-plan') {
+    // An arm, a run, an idea, a plan and a refine are operator acts (`operatorAct`, docs/SPEC.md L-105): only from an origin
+    // on the list (any other, an unknown or a missing one too, is refused and logged with its name), and only in the session
+    // that holds the run; nothing changes.
+    if (verb === 'arm' || verb === 'run' || verb === 'plan' || verb === 'refine-plan' || verb === 'idea') {
       const refused = await operatorAct($, originName(e.origin), verb)
       if (refused !== null) return { text: refused }
     }
+    // The idea is the rest of the line as typed, spaces in it kept, as a plan's goal is (DECISIONS 938).
+    if (verb === 'idea') return { text: await ideaCommand($, e.args.trim().slice(verb.length).trim()) }
     // The goal is the rest of the line as typed, spaces in it kept (docs/SPEC.md L-116).
     if (verb === 'plan') return { text: await planCommand($, e.args.trim().slice(verb.length).trim()) }
     // The plan's name is the rest of the line as typed (DECISIONS 561, 583).
@@ -12761,6 +12778,19 @@ export const register: Register = (on, options) => {
     await log($, { event: 'refine-started', plan: e.args.trim() })
     return next(e)
   }).catch(($, e, next) => planSkillFailed(later($), e, next, REFINE_SKILL))
+
+  // The idea skill typed by its name, `/ate:ate-idea <idea>` (DECISIONS 938): as the planning skill's, refused in a run
+  // armed here in `/ate idea`'s words; else it goes on with an `idea-started` line.
+  on('command.run', { command: IDEA_SKILL }, async ($, e, next) => {
+    if (e.origin?.kind === 'plugin' && e.origin.name === 'ate') return next(e)
+    if ((await load($))?.armed === true) {
+      const fenced = await operatorAct($, originName(e.origin), 'idea')
+      if (fenced !== null) return { text: fenced }
+      if (await armedHere($)) return { text: await planArmed($, 'idea') }
+    }
+    await log($, { event: 'idea-started', idea: e.args.trim() })
+    return next(e)
+  }).catch(($, e, next) => planSkillFailed(later($), e, next, IDEA_SKILL))
 
   // Every turn is noted open from its start, for a refused compaction and for the kicks (BUG-004, BUG-002). A subagent's run
   // raises `turn.start` too (2.1.300, seen live: the builder's brief as its text), and the declared input is `text` and
@@ -13014,13 +13044,17 @@ export const register: Register = (on, options) => {
     await builderSpawn($, e as { agentId?: string; subagent_type?: string; model?: string }).catch(noted($, "the builder's spawn could not be noted"))
     return withBudgetNote($, e.agentId, await next(e))
   }).catch(($, e, next) => passOnFailed(later($), 'tool.call{Agent}', e, next))
-  // The planning or refine skill started by the Skill tool while a run goes here is refused in the typed command's
+  // The planning, refine or idea skill started by the Skill tool while a run goes here is refused in the typed command's
   // words, as the name typed is (review C-3-2): its turn would end with no banner and halt the run. The bare names
-  // `ate-plan` and `ate-refine-plan` start the same skills (fix turn B's For the controller).
+  // `ate-plan`, `ate-refine-plan` and `ate-idea` start the same skills (fix turn B's For the controller). A start let go
+  // writes the line the name typed writes, its args as the goal, plan or idea (DECISIONS 938): so the idea skill's own
+  // start of the plan skill is logged as planning's start.
   on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
     const skill = String((e as { skill?: unknown }).skill ?? '').trim()
-    const verb = skill === PLAN_SKILL || skill === 'ate-plan' ? 'plan' : skill === REFINE_SKILL || skill === 'ate-refine-plan' ? 'refine-plan' : null
+    const verb = skill === PLAN_SKILL || skill === 'ate-plan' ? 'plan' : skill === REFINE_SKILL || skill === 'ate-refine-plan' ? 'refine-plan' : skill === IDEA_SKILL || skill === 'ate-idea' ? 'idea' : null
     if (verb !== null && (await armedHere($))) return { deny: await planArmed($, verb) }
+    const args = String((e as { args?: unknown }).args ?? '').trim()
+    if (verb !== null) await log($, verb === 'plan' ? { event: 'plan-started', goal: args } : verb === 'idea' ? { event: 'idea-started', idea: args } : { event: 'refine-started', plan: args })
     return withBudgetNote($, e.agentId, await next(e))
   }).catch(($, e, next) => passOnFailed(later($), 'tool.call{Skill}', e, next))
   on('tool.call', { tool: 'ToolSearch' }, async ($, e, next) => withBudgetNote($, e.agentId, await next(e)))

@@ -130,7 +130,7 @@ test("PUB P17: G where the surface draws no field, a goal's hint names the chat,
 })
 
 // BACKLOG.md's Answer with column (Phase 17, slice G's turn 5; DECISIONS 626 (2)): each open item's way to answer is the
-// box or the chat, in words, as the five commands leave it; no typed `/ate answer` is named.
+// box or the chat, in words, as the six commands leave it; no typed `/ate answer` is named.
 test("PUB P17: G BACKLOG.md's Answer with column names the box or the chat, no typed verb", async ($, on) => {
   const w = world(on, filesA())
   await armA($, w)
@@ -168,7 +168,7 @@ test('PUB P17: G setup and an arm with no office hours ask for none, and write n
 })
 
 // The practice goes (Phase 17, slice G's turn 6; DECISIONS 549, 559; the code map's §5.3): `/ate practice` and
-// `/ate practice remove` typed are answered with the usage that names the five commands, and change nothing: no
+// `/ate practice remove` typed are answered with the usage that names the six commands, and change nothing: no
 // worktree is added or removed, no file or store entry written.
 test('PUB P17: G /ate practice typed is answered with the five commands and changes nothing', async ($, on) => {
   const w = world(on, filesA())
@@ -184,7 +184,7 @@ test('PUB P17: G /ate practice typed is answered with the five commands and chan
   const said = [String((await ateA($, 'practice')).text), String((await ateA($, 'practice remove')).text)]
   await w.clock.settle()
   expect([said, keptG(w) === before, w.seen.runs.filter(argv => argv[0] === 'git' && argv.includes('worktree') && !argv.includes('list'))]).toEqual([
-    Array(2).fill('Usage:\n/ate setup\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'), true, []])
+    Array(2).fill('Usage:\n/ate setup\n/ate idea [<idea>]\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'), true, []])
 })
 
 // The texts that name a way to act (Phase 17, slice G's turn 8; the brief's §3): an item's pop-up, the Settings
@@ -282,10 +282,10 @@ test("PUB P17: G the tool's undo passes over an offer a run stored by an older b
 })
 
 // The typed routes go (Phase 17, slice G's turn 11; DECISIONS 561, 570): `/ate yolo`, `/ate unlock`, `/ate hours` and
-// `/ate disarm` typed, with words or with none, are answered with the usage that names the five commands, as `/ate
+// `/ate disarm` typed, with words or with none, are answered with the usage that names the six commands, as `/ate
 // practice` is, and change nothing: no file, store entry or toast written, no /config write, the run still armed. Their
 // work is ATE's tool's (`actE`).
-const FIVE_G = 'Usage:\n/ate setup\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
+const SIX_G = 'Usage:\n/ate setup\n/ate idea [<idea>]\n/ate plan [<goal>]\n/ate refine-plan [<NAME>]\n/ate run [<NAME>]\n/ate status\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.'
 const typedG = ($: Engine, forms: string[]) =>
   forms.reduce(async (all, args) => [...await all, String((await ateA($, args)).text)], Promise.resolve([] as string[]))
 const TYPED_G = ['yolo', 'yolo on', 'yolo of', 'unlock CLAUDE.md', 'unlock', 'hours', 'hours 10:00-11:00', 'hours off', 'disarm']
@@ -295,11 +295,11 @@ test('PUB P17: G /ate yolo, /ate unlock, /ate hours and /ate disarm typed are an
   await w.clock.settle()
   const before = [keptG(w), w.seen.configs.length]
   const said = await typedG($, TYPED_G)
-  expect([said, [keptG(w), w.seen.configs.length], w.store.has(`loop:${ROOT}`) && loopB(w).armed]).toEqual([Array(TYPED_G.length).fill(FIVE_G), before, true])
+  expect([said, [keptG(w), w.seen.configs.length], w.store.has(`loop:${ROOT}`) && loopB(w).armed]).toEqual([Array(TYPED_G.length).fill(SIX_G), before, true])
 })
 
 // `/ate answer` typed goes too (Phase 17, slice G's turn 12; DECISIONS 561, 627): with an id and words, with an id
-// alone, or with none, it is answered with the usage that names the five commands and changes nothing: the item still
+// alone, or with none, it is answered with the usage that names the six commands and changes nothing: the item still
 // open, no file, store entry or toast written. The operator answers in the box; Claude passes on their words in the chat
 // through ATE's tool's `answer`.
 const TYPED_ANSWER_G = ['answer BL-1 blue', 'answer BL-1', 'answer']
@@ -310,7 +310,7 @@ test('PUB P17: G /ate answer typed is answered with the five commands and change
   await w.clock.settle()
   const before = keptG(w)
   const said = await typedG($, TYPED_ANSWER_G)
-  expect([said, keptG(w) === before, itemB(w, 'BL-1').status]).toEqual([Array(TYPED_ANSWER_G.length).fill(FIVE_G), true, 'open'])
+  expect([said, keptG(w) === before, itemB(w, 'BL-1').status]).toEqual([Array(TYPED_ANSWER_G.length).fill(SIX_G), true, 'open'])
 })
 
 // The tool's set of yolo in a session with no /config row (Phase 17, slice G's turn 12; DECISIONS 641 (1)): with the typed

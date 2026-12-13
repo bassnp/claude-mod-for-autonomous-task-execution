@@ -565,17 +565,17 @@ test("PUB P17: E run act's minute, a second run act: it is refused as an armed r
   expect([/a run is armed here/.test(again), due === undefined, linesA(w, 'start-held').length, kicksB(w) - kicks]).toEqual([true, false, 1, 1])
 })
 
-// The five commands (DECISIONS 561, 573, 583): `/ate setup`, `/ate plan`, `/ate refine-plan`, `/ate run` and `/ate status`,
-// none with required words, and no usage words name a retired verb. A retired verb typed gets the same usage (slice G
-// deleted their typed routes).
-const FIVE_E = ['Usage:', '/ate setup', '/ate plan [<goal>]', '/ate refine-plan [<NAME>]', '/ate run [<NAME>]', '/ate status', 'Everything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.']
+// The commands (DECISIONS 561, 573, 583; six since Phase 24 slice A2, DECISIONS 938): `/ate setup`, `/ate idea`,
+// `/ate plan`, `/ate refine-plan`, `/ate run` and `/ate status`, none with required words, and no usage words name a
+// retired verb. A retired verb typed gets the same usage (slice G deleted their typed routes).
+const SIX_E = ['Usage:', '/ate setup', '/ate idea [<idea>]', '/ate plan [<goal>]', '/ate refine-plan [<NAME>]', '/ate run [<NAME>]', '/ate status', 'Everything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.']
 const RETIRED_E = ['practice', 'answer', 'hours', 'unlock', 'yolo', 'disarm']
 test('PUB P17: E the five commands: an unknown verb is answered with the usage naming /ate setup, /ate plan, /ate refine-plan, /ate run and /ate status, none with required words and no retired verb, and a retired verb typed gets the same usage', async ($, on) => {
   world(on, twoE())
   await $.session.start(START)
   const text = String((await ateA($, 'hello')).text)
   expect([text.split('\n'), RETIRED_E.filter(verb => text.includes(`/ate ${verb}`)), (await ateA($, 'yolo')).text, (await ateA($, 'yolo of')).text]).toEqual([
-    FIVE_E, [], FIVE_E.join('\n'), FIVE_E.join('\n'),
+    SIX_E, [], SIX_E.join('\n'), SIX_E.join('\n'),
   ])
 })
 test('PUB P17: E /ate run with no NAME: where the project has one plan, /ate run alone runs it', async ($, on) => {
