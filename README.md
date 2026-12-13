@@ -62,9 +62,9 @@ Four views of ATE's band, captured live from Claude Code in the classic Windows 
 
 **A written plan, one phase per turn**
 
-`/ate plan` talks the work through with you, reads your project and writes the plan and its ledger, drawn as a page for your yes. Where a brief, `BRIEF_<NAME>.md`, stands at your project's root, it reads that first and asks only what the brief leaves open; the `ate-idea` skill writes one from your idea, for any kind of project, keys named and never their values. Then each turn builds one phase, test first, and ends.
+`/ate plan` talks the work through with you, reads your project and writes the plan and its ledger, drawn as a page for your yes. Where a brief, `BRIEF_<NAME>.md`, stands at your project's root, it reads that first and asks only what the brief leaves open; `/ate idea` writes one from your idea, for any kind of project, keys named and never their values. Then each turn builds one phase, test first, and ends.
 
-*In Claude Code:* ATE's planning and phase skills, started by its five commands or by your plain words; a builder agent builds each phase, or the session itself a small phase the plan marks `inline` at your ask.
+*In Claude Code:* ATE's idea, planning and phase skills, started by its six commands or by your plain words; a builder agent builds each phase, or the session itself a small phase the plan marks `inline` at your ask.
 
 </td>
 <td width="50%" valign="top">
@@ -157,7 +157,7 @@ claude --dangerously-skip-permissions
    /ate status
    ```
 
-ATE's commands are five, none with required words: `/ate setup`, `/ate plan`, `/ate refine-plan`, `/ate run` and `/ate status`. Everything else you ask in plain words: "pause the run", "pause after this phase", "continue until phase 3", "effort xhigh", "notifications gates only", "hide the band", "yolo off", "office hours 17:00-22:00 on weekdays".
+ATE's commands are six, none with required words: `/ate setup`, `/ate idea`, `/ate plan`, `/ate refine-plan`, `/ate run` and `/ate status`. Everything else you ask in plain words: "pause the run", "pause after this phase", "continue until phase 3", "effort xhigh", "notifications gates only", "hide the band", "yolo off", "office hours 17:00-22:00 on weekdays".
 
 ### Install by hand
 

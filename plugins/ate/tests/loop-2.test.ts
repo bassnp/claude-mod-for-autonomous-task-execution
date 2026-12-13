@@ -15,7 +15,7 @@ import planCases from '../host/plan.cases.mjs'
 import * as LOOK from '../hooks/look'
 import {
   test, ROOT, LEDGER, ledgerAt, haltToast, slash, world, replied, bandRows, underRun, START, PRESENT, turn, step, armed, OPS_DIR, OPS_LEDGER, PLAN_FILE, BLOCK_1, PLAN_TEXT,
-  HANDOFF_TEXT, NUANCE, INPUTS, OPEN_C04, skillRuns, beforeAA, actE, boxE, RUNNING_S, USAGE_FIVE, callAA,
+  HANDOFF_TEXT, NUANCE, INPUTS, OPEN_C04, skillRuns, beforeAA, actE, boxE, RUNNING_S, USAGE_SIX, callAA,
 } from './kit'
 import type { ClassicHooks } from './kit'
 
@@ -1356,17 +1356,17 @@ describe('trust and the rule-file guard', () => {
   })
 
 
-  // The band has no Disarm button (S10k, v6-plan §5), and a typed disarm gets the five commands' usage.
+  // The band has no Disarm button (S10k, v6-plan §5), and a typed disarm gets the six commands' usage.
   test("PUB P3: /ate yolo off and a typed disarm in a second session while the holder's lease is live get the five commands' usage and change nothing, and the band draws no Disarm", { options: { yolo: true } }, async ($, on) => {
     const stored = { [`loop:${ROOT}`]: { ...freshState(LEDGER, 1), owner: 'other-sess', beat: T_P3 - 5_000, epoch: 1 } }
     const w = world(on, { [LEDGER]: ledgerAt(1, 0) }, undefined, stored)
     await $.session.start(START)
-    // The typed verbs are retired (Phase 17, slice G): each is answered with the five commands' usage.
-    expect((await run($, 'yolo off')).text).toBe(USAGE_FIVE)
+    // The typed verbs are retired (Phase 17, slice G): each is answered with the six commands' usage.
+    expect((await run($, 'yolo off')).text).toBe(USAGE_SIX)
     const ui = await bandP3($)
     expect(await ui.find({ key: 'disarm' })).toBe(undefined)
     await ui.unmount()
-    expect((await run($, 'disarm')).text).toBe(USAGE_FIVE)
+    expect((await run($, 'disarm')).text).toBe(USAGE_SIX)
     await w.clock.advance(1000)
     expect([w.seen.configs, loopOf(w)?.armed, loopOf(w)?.owner]).toEqual([[], true, 'other-sess'])
     expect(linesOf(w, 'disarm')).toEqual([])

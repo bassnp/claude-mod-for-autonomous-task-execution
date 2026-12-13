@@ -357,7 +357,7 @@ export function lettered(item: BacklogItem): string[] {
   return first.map((each, at) => `${LETTERS[at] ?? '?'}. ${each}${each === item.recommended ? ' (recommended)' : ''}`)
 }
 
-// `BACKLOG.md`'s Answer with column (Phase 17, slice G; DECISIONS 626 (2)): the box or the chat, in words, as the five
+// `BACKLOG.md`'s Answer with column (Phase 17, slice G; DECISIONS 626 (2)): the box or the chat, in words, as the six
 // commands leave it; no typed verb.
 export function answerWith(item: BacklogItem): string {
   if (item.kind === 'credential' || item.kind === 'qa') return 'Done or Skip in the box, or say which in the chat'

@@ -17,7 +17,7 @@ import {
   PAGE, EVENTS, block, DECISIONS_A, filesA, ateA, armA, TOOL, raiseA,backlogA, itemsA, linesA, endsA, phaseA, recordA, RECORD_B, filesB, rowB, loopB, itemB, HALTED_B, kicksB, bandC, tabC, heldQ,
   cycleB, CATEGORIES_D, LAYOUT_D, settledD, madeD, backlogE, RUNNING_S, DECISIONS_T, FIELD_T, CATEGORY_T, LAYOUT_T, fieldT, enterT, inputsT, goalT, callAA, setAA, armAA, undoAA, pressAA,
   toastAA, beforeAA, debugAA, filesAB, MIN_AB, WHEN_AB, armAB, timesAB, answerAD, waitsAD2, haltsAD2, footAD2b, undoAD2b, sameAD2b, untilAE1, raceF, statusF,
-  ringR, hintR, moveR, ESC_R, CHAT_R, WAIT_R, OPEN_C04, reloadsLoseTimers, actE, boxE, USAGE_FIVE,
+  ringR, hintR, moveR, ESC_R, CHAT_R, WAIT_R, OPEN_C04, reloadsLoseTimers, actE, boxE, USAGE_SIX,
 } from './kit'
 import type { BandT, ClassicHooks } from './kit'
 
@@ -1443,13 +1443,13 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 1)', () =
 
   // Restated by S13p (DECISIONS line 403; docs/SPEC.md L-238): there, an answer counts but for an SDK host's.
   // Now an SDK host's typed `/ate answer` gets the
-  // five commands' usage and changes nothing.
+  // six commands' usage and changes nothing.
   test("PUB P8 S8b: an SDK host's typed /ate answer from a session without the lease gets the five commands' usage, and the holder's box answer is taken with its field's origin", async ($, on) => {
     const w = world(on, filesA())
     await armA($, w)
     const before = w.files[BACKLOG]
     w.ctl.session = 'sess-2'
-    expect((await $.command.run({ command: 'ate', args: 'answer P0.2 hello', origin: { kind: 'sdk' }, presentation: PRESENT })).text).toBe(USAGE_FIVE)
+    expect((await $.command.run({ command: 'ate', args: 'answer P0.2 hello', origin: { kind: 'sdk' }, presentation: PRESENT })).text).toBe(USAGE_SIX)
     expect([w.files[BACKLOG] === before, linesA(w, 'command-refused').map(l => [l.verb, l.why]), linesA(w, 'item-answered')]).toEqual([true, [], []])
     w.ctl.session = 'sess-1'
     // Rewritten for Phase 17 slice G's turn 5 (DECISIONS 626 (2)): the lease holder's answer is the box's, its toast and
@@ -6583,7 +6583,7 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 1)', () =
     await armA($, w)
     // A plugin's typed /ate hours gets the usage, and nothing is set.
     const plugin = await $.command.run({ command: 'ate', args: 'hours 17:00-22:00', origin: { kind: 'plugin', name: 'other' }, presentation: PRESENT })
-    expect(plugin.text).toBe(USAGE_FIVE)
+    expect(plugin.text).toBe(USAGE_SIX)
     w.ctl.session = 'sess-2'
     expect(await actE($, 'hours off')).toBe('**ATE · change refused**\n\nanother session holds this run; ask there. Nothing changed.')
     expect(await actE($, 'hours 17:00-22:00')).toBe('**ATE · change refused**\n\nanother session holds this run; ask there. Nothing changed.')
@@ -7313,12 +7313,12 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 1)', () =
     const w = world(on, filesA())
     await armA($, w)
     // A plain value, not of a secret's shape, so the log's redaction cannot be what hides it. Each typed
-    // form of `/ate answer` gets the five commands' usage,
+    // form of `/ate answer` gets the six commands' usage,
     // logs no line, and the value is still in no line of the event log.
     const said = (await ateA($, 'answer plainword-4417')).text
     const more = [(await ateA($, 'answer BL-99 eu')).text, (await ateA($, 'answer P0.9 done')).text]
     await w.clock.settle()
-    expect([said, ...more]).toEqual([USAGE_FIVE, USAGE_FIVE, USAGE_FIVE])
+    expect([said, ...more]).toEqual([USAGE_SIX, USAGE_SIX, USAGE_SIX])
     expect(linesA(w, 'command-refused')).toEqual([])
     expect(String(w.files[EVENTS]).includes('plainword-4417')).toBe(false)
   })
@@ -8260,13 +8260,13 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 1)', () =
     await raiseA($, { kind: 'goal', text: 'which name' })
     await endsA($, w, 'This needs BL-2.\n🔵 HANDOFF STOP')
     // A typed `/ate answer` naming no option of a choice gets
-    // the five commands' usage, and the choice stays open.
+    // the six commands' usage, and the choice stays open.
     const typed = String((await ateA($, 'answer BL-1 nested, but flat on a phone')).text)
     // The one item the run waits on is the goal: the message answers it, never the choice, though it names an option.
     await $.prompt.submit({ text: 'flat', origin: { kind: 'composer' }, wait: false })
     await w.clock.settle()
     expect([typed, itemB(w, 'BL-1').status, itemB(w, 'BL-2').answer, linesA(w, 'item-answered').map(l => [l.id, l.via]), backlogA(w).followUps]).toEqual([
-      USAGE_FIVE, 'open', 'flat', [['BL-2', 'message']], [],
+      USAGE_SIX, 'open', 'flat', [['BL-2', 'message']], [],
     ])
   })
 

@@ -19,7 +19,7 @@ import {
   LEDGER_A, filesA, ateA, armA, raiseA, backlogA, itemsA, linesA, endsA, phaseA, recordA, RECORD_B, filesB, rowB, loopB, itemB, HALTED_B, kicksB, bandC, tabC, heldQ, cycleB, CATEGORIES_D,
   LAYOUT_D, settledD, madeD, backlogE, RUNNING_S, FIELD_T, CATEGORY_T, LAYOUT_T, fieldT, enterT, inputsT, goalT, callAA, setAA, undoAA, pressAA, toastAA, beforeAA, debugAA, filesAB, MIN_AB, WHEN_AB,
   armAB, timesAB, answerAD, waitsAD2, haltsAD2, footAD2b, undoAD2b, sameAD2b, untilAE1, raceF, statusF,
-  ringR, hintR, moveR, ESC_R, CHAT_R, WAIT_R, OPEN_C04, skillRuns, actE, boxE, USAGE_FIVE,
+  ringR, hintR, moveR, ESC_R, CHAT_R, WAIT_R, OPEN_C04, skillRuns, actE, boxE, USAGE_SIX,
 } from './kit'
 import type { BandT, ClassicHooks } from './kit'
 
@@ -3503,13 +3503,13 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 2)', () =
   // A live holder keeps the run: the answer is refused as every act is, nothing is answered, taken or kicked (L-177, R-24).
   // Restated by S13p (DECISIONS line 403; docs/SPEC.md L-238): there, a typed answer counts but for an SDK host's.
   // Now an SDK
-  // host's typed `/ate answer` is answered with the five commands' usage and changes nothing, the holder keeping the run.
+  // host's typed `/ate answer` is answered with the six commands' usage and changes nothing, the holder keeping the run.
   test("PUB P10 S10al-3-2 answer at a wait whose holder is live: an SDK host's typed /ate answer gets the five commands' usage, the holder keeps the run, and nothing is answered or kicked (L-177, R-24)", async ($, on) => {
     const { w } = worldAH2a(on)
     expect(await waitAL22($, w)).toEqual([null, 'string', 'open', AT_AL22])
     w.store.set(`loop:${ROOT}`, JSON.stringify({ ...loopB(w), owner: 'other-sess', beat: AT_AL22 }))
     const [m, epoch] = [markAL32(w), loopB(w).epoch]
-    expect((await $.command.run({ command: 'ate', args: 'answer BL-1 deep blue', origin: { kind: 'sdk' }, presentation: PRESENT })).text).toBe(USAGE_FIVE)
+    expect((await $.command.run({ command: 'ate', args: 'answer BL-1 deep blue', origin: { kind: 'sdk' }, presentation: PRESENT })).text).toBe(USAGE_SIX)
     await w.clock.settle()
     expect([itemB(w, 'BL-1').status, loopB(w).owner, loopB(w).epoch === epoch, typeof loopB(w).waiting, rowB(w, 0).status, ...(await sinceAL32(w, m))]).toEqual([
       'open', 'other-sess', true, 'string', 'parked', 0, 0, 0, 0, 0, false, 0, AT_AL22])
