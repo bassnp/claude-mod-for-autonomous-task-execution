@@ -185,6 +185,7 @@ test('PUB P24: A1 the brief check refuses a key with no purpose, with no scope, 
   for (const key of [
     '- STRIPE_SECRET_KEY',
     '- STRIPE_SECRET_KEY, for ; narrowest scope: a restricted sandbox key',
+    '- STRIPE_SECRET_KEY, for  ; narrowest scope: a restricted sandbox key',
     '- STRIPE_SECRET_KEY, for creating the checkout session',
     '- STRIPE_SECRET_KEY, for creating the checkout session; narrowest scope:  ',
     '- stripe secret key, for creating the checkout session; narrowest scope: a restricted sandbox key',
