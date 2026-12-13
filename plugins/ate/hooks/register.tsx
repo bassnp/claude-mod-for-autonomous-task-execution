@@ -12521,6 +12521,9 @@ export const register: Register = (on, options) => {
           if (messageClears(loop) && stopAsked(e.text)) return onward({ ...e, text: `${e.text}\n\n${STOP_ASKED}` })
           const via = runVia('sdk')
           const answered = await messageAnswer($, loop, e.text, via, line => forClaude.push(line))
+          // A pause is not lifted by a message, as typed below, even one whose last banner reads as waiting on the operator
+          // (the pause after this phase reached at a PASS after a 🔵), where the message answered the open item (Phase 24, K-1).
+          if (loop.haltBy === 'pause') return onward(forClaude.length === 0 ? e : { ...e, text: [e.text, ...forClaude].join('\n\n') })
           if (answered !== null && loop.halted !== null && loop.gate !== 'approval' && (await resolveGate($, 'clear', via, false, false, undefined, undefined, taken)) === true) {
             const kickoff = await clearedKick($, via, answered.unparked.length > 0 ? '' : e.text.trim(), false, false, undefined, 'Clear halt', false, 'retake')
             if (kickoff !== null) return kicking(kickoff, SKILL_RESUMED)

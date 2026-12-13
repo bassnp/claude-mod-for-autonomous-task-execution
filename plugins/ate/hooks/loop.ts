@@ -3658,14 +3658,14 @@ export function typedAnswer(text: string): 'approve' | 'deny' | null {
 }
 
 // Whether a whole message asks to stop the run (Phase 22, V3a4-O2, DECISIONS 932; Phase 24, VK-2, DECISIONS 934): trimmed,
-// lower-cased, its end punctuation (and any space before it) and a comma between words dropped, it is made only of stop
-// words. A verb that says stop (stop, end, cancel, abort, quit, kill); alone, stop, cancel, abort and quit say it whole,
+// lower-cased, its end punctuation (a comma, semicolon or colon too, and any space before it) and a comma between words
+// dropped, it is made only of stop words. A verb that says stop (stop, end, cancel, abort, quit, kill); alone, stop, cancel, abort and quit say it whole,
 // while a bare `end` or `kill` says too little to be read as one. An object from a closed list of names for the run (`it`,
 // `this`, `everything`, `the run`, `the loop`, `ate`), since any other object (`stop the music`) names something else.
 // `please` before or after and `now` after are courtesy, not content. Anchored at both ends, so a negation ("don't stop
 // the run") or any other word makes it none. `halt` and `pause` are not stop verbs: each names a state of ATE's own.
 export function stopAsked(text: string): boolean {
-  const words = text.trim().toLowerCase().replace(/[\s.!?]+$/, '').replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ')
+  const words = text.trim().toLowerCase().replace(/[\s.!?,;:]+$/, '').replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ')
   const verb = '(?:(?:stop|end|cancel|abort|quit|kill) (?:it|this|everything|(?:the )?(?:ate )?(?:run|loop)|ate)|stop|cancel|abort|quit)'
   return new RegExp(`^(?:please )?${verb}(?: now)?(?: please)?$`).test(words)
 }
