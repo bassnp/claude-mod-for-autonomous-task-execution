@@ -7637,6 +7637,10 @@ const CHANGE_TOOL = 'ate_change'
 // DECISIONS 932): the message lifts nothing and kicks nothing, and the session stops the run through the tool.
 const STOP_ASKED = "ATE: the run stays halted, and nothing was lifted or kicked: the operator's message asks to stop the run. " +
   `Stop it with ${CHANGE_TOOL}'s stop, their words with it, and build nothing else.`
+// The same below one that arrives while the run waits on the operator with no halt (Phase 24, VK-1; DECISIONS 934): it
+// answers no item, ends no wait and kicks nothing.
+const STOP_AT_WAIT = "ATE: the run still waits, and nothing was answered or kicked: the operator's message asks to stop the run. " +
+  `Stop it with ${CHANGE_TOOL}'s stop, their words with it, and build nothing else.`
 // Whether `loop` stands at a halt that a message would clear: not an approval stop, not a pause (`haltBy`; DECISIONS 547).
 const messageClears = (loop: LoopState) => loop.halted !== null && loop.haltBy !== 'pause' && loop.gate !== 'approval'
 const SETTING_FORMS: Record<SettingKey, string> = {
@@ -12511,7 +12515,9 @@ export const register: Register = (on, options) => {
       if (first.trim().toLowerCase() !== 'resume' && !e.text.trim().startsWith('/')) {
         const loop = await load($)
         if (loop !== null && loop.armed && !heldByAnother(loop, await leaseOf($), await $.clock.now())) {
-          // A stop request answers nothing and clears nothing; it goes on with ATE's line (Phase 22, V3a4-O2), as typed below.
+          // A stop request answers nothing, clears nothing and ends no wait; it goes on with ATE's line (Phase 22, V3a4-O2;
+          // Phase 24, VK-1), as typed below.
+          if (loop.halted === null && typeof loop.waiting === 'string' && stopAsked(e.text)) return onward({ ...e, text: `${e.text}\n\n${STOP_AT_WAIT}` })
           if (messageClears(loop) && stopAsked(e.text)) return onward({ ...e, text: `${e.text}\n\n${STOP_ASKED}` })
           const via = runVia('sdk')
           const answered = await messageAnswer($, loop, e.text, via, line => forClaude.push(line))
@@ -12607,9 +12613,11 @@ export const register: Register = (on, options) => {
       if (loop !== null && loop.armed && !e.text.trim().startsWith('/') && !heldByAnother(loop, await leaseOf($), await $.clock.now())) {
         // A switch since the run's last turn halts before the message is read for the run; it goes on as typed (C50).
         if (loop.halted === null && await branchOut($, loop)) return onward(e)
-        // A message that asks to stop the run (`stopAsked`), at a halt a message would clear, answers no item, lifts nothing
-        // and kicks nothing: it goes on as typed with ATE's line, and the session stops the run through ATE's tool (Phase
-        // 22, V3a4-O2; DECISIONS 932). A pause's and an approval stop's messages go on as below.
+        // A message that asks to stop the run (`stopAsked`), while the run waits on the operator or at a halt a message
+        // would clear, answers no item, ends no wait, lifts nothing and kicks nothing: it goes on as typed with ATE's line,
+        // and the session stops the run through ATE's tool (Phase 22, V3a4-O2, DECISIONS 932; Phase 24, VK-1, DECISIONS
+        // 934). A pause's and an approval stop's messages go on as below.
+        if (loop.halted === null && typeof loop.waiting === 'string' && stopAsked(e.text)) return onward({ ...e, text: `${e.text}\n\n${STOP_AT_WAIT}` })
         if (messageClears(loop) && stopAsked(e.text)) return onward({ ...e, text: `${e.text}\n\n${STOP_ASKED}` })
         const answered = await messageAnswer($, loop, e.text, via, line => forClaude.push(line))
         const carried = answered !== null && answered.unparked.length > 0
