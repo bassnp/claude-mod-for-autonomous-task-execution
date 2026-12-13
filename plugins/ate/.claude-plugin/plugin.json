@@ -1,0 +1,18 @@
+{
+  "name": "ate",
+  "version": "1.0.0",
+  "description": "Autonomous Task Execution: the phase-by-phase loop with a checker per phase, as a Claude Code plugin.",
+  "author": {
+    "name": "bassnp"
+  },
+  "repository": "https://github.com/bassnp/claude-mod-for-autonomous-task-execution",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "yolo": {
+      "type": "boolean",
+      "title": "Yolo mode",
+      "description": "Opens rule files, settings, hooks and skills to the agent, each change logged. ATE's own records, its folder and the backup stay locked. On unless turned off.",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,5 @@
+ate.events.jsonl
+.ate/
+.pre-ate-archive/
+**/.claude-plugin/types/
+node_modules/

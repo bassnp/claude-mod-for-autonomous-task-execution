@@ -1,0 +1,517 @@
+<title>«the plan's name, in two to four words»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* ATE's plan page: its one look (DECISIONS 555), the operator's kit, generalized. Paste this file whole as the one
+   style block of the page; page/plan.html holds it already, with page/LOOK.md's rules for what to draw.
+   Fonts: IBM Plex Sans, IBM Plex Sans Condensed and IBM Plex Mono from Google Fonts. The link line is page/kit-head.html.
+   It goes on the first line after the style block.
+   Layout idea: a ruled schedule sheet on a cool ground. Text keeps to the left edge, drawings run the full
+   width, lengths of time sit in the mono face, and one accent (--you) marks what is yours to do. */
+
+/* ───────────────────────── 1. TOKENS ───────────────────────── */
+:root {
+  /* surfaces: the ground is the desk, a sheet is a drawing or a boxed block, a band is every second lane */
+  --ground: #eef1f5;
+  --sheet: #fafbfc;
+  --band: #f2f5f8;
+  --box: #ffffff;
+  /* text levels */
+  --ink: #111a24;
+  --ink-2: #3d4a59;
+  --ink-3: #5d6a7a;
+  /* rules: hairline, firm, axis */
+  --rule: #d5dbe3;
+  --rule-2: #aab4c0;
+  --rule-3: #6f7c8b;
+  /* the five lanes, always in this order. A categorical palette: validated on --sheet and on --band. */
+  --lane-1: #d55f10; /* You */
+  --lane-2: #0c63a0; /* The session */
+  --lane-3: #8672cf; /* ATE itself */
+  --lane-4: #1e947e; /* Agents */
+  --lane-5: #046339; /* Outside */
+  /* the accent: what is yours to do. Same colour as lane 1. */
+  --you: #d55f10;
+  --on-you: #ffffff;    /* text on an accent fill */
+  /* status: a reserved set. Each one always comes with its mark and a word, never as colour alone. */
+  --st-done: #111a24;   /* done: inked solid */
+  --st-hand: #111a24;   /* in hand: half inked */
+  --st-next: #5d6a7a;   /* to come: outline only */
+  --st-wait: #5d6a7a;   /* waits: hatched */
+  --st-risk: #be2545;   /* at risk: the one reserved hue */
+  --on-ink: #ffffff;    /* text on a solid ink fill (flags) */
+  --room: #e3e8ef;      /* the band between a target and its deadline */
+
+  /* type roles */
+  --f-text: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --f-cond: "IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  /* type scale */
+  --t-micro: 0.72rem;   /* 11.5px  labels in capitals, meta */
+  --t-small: 0.8125rem; /* 13px    notes, captions, table cells */
+  --t-body: 0.9375rem;  /* 15px    running text */
+  --t-lede: 1.0625rem;  /* 17px    the sentence under the title */
+  --t-h2: 1.25rem;      /* 20px    section headings */
+  --t-date: 1.625rem;   /* 26px    the date in a tile */
+  --t-h1: 1.875rem;     /* 30px    the page name */
+  /* spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 56px;
+  --s8: 80px;
+  --page-max: 1232px;
+  --measure: 68ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0f141a;
+    --sheet: #141a21;
+    --band: #181f27;
+    --box: #1c242d;
+    --ink: #e8edf2;
+    --ink-2: #b5c0cc;
+    --ink-3: #8b98a8;
+    --rule: #27303a;
+    --rule-2: #3a4552;
+    --rule-3: #66738a;
+    --lane-1: #db7213;
+    --lane-2: #1f6fab;
+    --lane-3: #9380dc;
+    --lane-4: #29a8a4;
+    --lane-5: #27794d;
+    --you: #db7213;
+    --on-you: #ffffff;
+    --st-done: #e8edf2;
+    --st-hand: #e8edf2;
+    --st-next: #8b98a8;
+    --st-wait: #8b98a8;
+    --st-risk: #e5637a;
+    --on-ink: #0f141a;
+    --room: #1e2731;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0f141a;
+  --sheet: #141a21;
+  --band: #181f27;
+  --box: #1c242d;
+  --ink: #e8edf2;
+  --ink-2: #b5c0cc;
+  --ink-3: #8b98a8;
+  --rule: #27303a;
+  --rule-2: #3a4552;
+  --rule-3: #66738a;
+  --lane-1: #db7213;
+  --lane-2: #1f6fab;
+  --lane-3: #9380dc;
+  --lane-4: #29a8a4;
+  --lane-5: #27794d;
+  --you: #db7213;
+  --on-you: #ffffff;
+  --st-done: #e8edf2;
+  --st-hand: #e8edf2;
+  --st-next: #8b98a8;
+  --st-wait: #8b98a8;
+  --st-risk: #e5637a;
+  --on-ink: #0f141a;
+  --room: #1e2731;
+  color-scheme: dark;
+}
+
+/* ───────────────────────── 2. PAGE SHELL ───────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  padding-block: var(--s6) var(--s8);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+.page { max-width: var(--page-max); margin-inline: auto; display: flex; flex-direction: column; gap: var(--s7); }
+
+/* header: where you are, the page name, one sentence */
+.mast { display: flex; flex-direction: column; gap: var(--s3); }
+.mast-where {
+  margin: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3);
+  font: 500 var(--t-micro)/1.5 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2);
+}
+.mast-where > span + span { padding-left: var(--s3); border-left: 1px solid var(--rule-2); }
+.mast-name { margin: 0; font: 600 var(--t-h1)/1.15 var(--f-text); letter-spacing: -0.012em; text-wrap: balance; }
+.mast-lede { margin: 0; max-width: 62ch; font-size: var(--t-lede); line-height: 1.5; color: var(--ink-2); }
+
+/* key-date tiles: four ruled columns, the date in mono */
+.tiles { margin: var(--s4) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
+.tile { min-width: 0; margin: 0; padding-top: var(--s3); border-top: 2px solid var(--ink); display: flex; flex-direction: column; gap: var(--s1); }
+.tile-label { font: 600 var(--t-micro)/1.35 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.tile-date { margin: 0; font: 500 var(--t-date)/1.2 var(--f-mono); letter-spacing: -0.02em; color: var(--ink); }
+.tile-note { margin: 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2); }
+.tile-mark { margin: auto 0 0; padding-top: var(--s2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
+.tile-you { border-top-color: var(--you); }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 340px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* marks: a status or "yours", always a shape plus a word */
+.mark {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 600 var(--t-micro)/1.3 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+}
+.mark::before { content: ""; flex: none; width: 10px; height: 10px; border: 1.5px solid var(--st-next); background: transparent; }
+.mark-done::before { border-color: var(--st-done); background: var(--st-done); }
+.mark-hand::before { border-color: var(--st-hand); background: linear-gradient(to right, var(--st-hand) 50%, transparent 50%); }
+.mark-next::before { border-color: var(--st-next); }
+.mark-wait::before { border-color: var(--st-wait); background: repeating-linear-gradient(135deg, var(--st-wait) 0 1.5px, transparent 1.5px 4px); }
+.mark-risk { color: var(--st-risk); }
+.mark-risk::before { border: 0; width: 12px; height: 11px; background: var(--st-risk); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mark-you { color: var(--on-you); background: var(--you); padding: 2px 8px 2px 7px; }
+.mark-you::before { width: 6px; height: 6px; border: 0; border-radius: 50%; background: var(--on-you); }
+.mark-est { font-family: var(--f-mono); font-weight: 400; letter-spacing: 0.04em; color: var(--ink-3); }
+.mark-est::before { display: none; }
+
+/* sections, headings, running text, lists */
+.sec { display: flex; flex-direction: column; gap: var(--s4); }
+.sec-h { margin: 0; font: 600 var(--t-h2)/1.25 var(--f-text); letter-spacing: -0.008em; text-wrap: balance; }
+.sub-h { margin: var(--s3) 0 0; font: 600 var(--t-body)/1.3 var(--f-text); }
+.txt { margin: 0; max-width: var(--measure); }
+.txt-2 { margin: 0; max-width: var(--measure); font-size: var(--t-small); line-height: 1.55; color: var(--ink-2); }
+.list { margin: 0; padding-left: 1.2em; max-width: var(--measure); display: flex; flex-direction: column; gap: var(--s1); }
+.list > li::marker { color: var(--ink-3); }
+.date { font-family: var(--f-mono); font-size: 0.93em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code { font-family: var(--f-mono); font-size: 0.93em; }
+/* links stay in ink: the accent is kept for what is yours to do */
+a { color: inherit; text-decoration-line: underline; text-decoration-color: var(--rule-3); text-underline-offset: 0.18em; }
+a:hover { text-decoration-color: var(--ink); }
+a:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+/* the mono face sets a full-width word space: pull it in wherever mono carries words */
+.mast-where, .tile-date, .mark-est, .date, .fig-no, .fig-meta, .fig-swipe, .tbl-id, .tbl-date, .hold-meta, .todo-when { word-spacing: -0.22em; }
+
+/* ───────────────────────── 3. FIGURE FRAME ───────────────────────── */
+.fig { margin: 0; min-width: 0; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 2px; }
+.fig-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); padding: 10px var(--s4); border-bottom: 1px solid var(--rule-2); }
+.fig-no { font: 500 var(--t-micro)/1.4 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.fig-name { min-width: 0; font: 600 var(--t-body)/1.35 var(--f-text); }
+.fig-meta { margin-left: auto; font: 400 var(--t-micro)/1.4 var(--f-mono); color: var(--ink-3); }
+.fig-swipe { display: none; width: 100%; font: 400 var(--t-micro)/1.4 var(--f-mono); color: var(--ink-3); }
+@media (max-width: 1120px) { .fig-swipe { display: block; } .fig-meta { margin-left: 0; } }
+/* the sideways scroller: the only place a wide drawing may run past the screen */
+.fig-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
+.fig-scroll:focus-visible, .tbl-scroll:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+/* a detail drawing beside its notes: side by side when wide, stacked when narrow */
+.fig-split { display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule-2); }
+.fig-split > * { min-width: 0; }
+.fig-detail { flex: 0 1 362px; border-right: 1px solid var(--rule-2); }
+.fig-notes { flex: 1 1 320px; display: flex; flex-direction: column; }
+@media (max-width: 800px) { .fig-detail { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--rule-2); } }
+.fig-cap { margin: 0; padding: var(--s3) var(--s4) var(--s4); max-width: 84ch; font-size: var(--t-small); line-height: 1.55; color: var(--ink-2); }
+.fig-cap > b { font-weight: 600; color: var(--ink); }
+
+/* legend: the same marks as in the drawing, each with its meaning */
+.legend { list-style: none; margin: 0; padding: var(--s3) var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); border-top: 1px solid var(--rule); font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
+.fig-scroll + .legend { border-top-color: var(--rule-2); }
+.legend > li { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.key { flex: none; display: block; width: 34px; height: 16px; font-family: var(--f-cond); }
+.key text { fill: var(--ink); font-size: 11px; font-weight: 600; text-anchor: middle; }
+
+/* ───────────────────────── 4. TABLE, CALLOUT, CHECKLIST ───────────────────────── */
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tbl { width: 100%; min-width: 640px; border-collapse: collapse; font-size: var(--t-small); line-height: 1.5; text-align: left; }
+.tbl th, .tbl td { padding: 10px var(--s4) 12px 0; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.tbl thead th { padding-block: 0 var(--s2); border-bottom: 2px solid var(--ink); font: 600 var(--t-micro)/1.35 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.tbl tbody th { width: 24%; font-weight: 600; color: var(--ink); }
+.tbl td { color: var(--ink-2); }
+.tbl .tbl-end { padding-right: 0; text-align: right; white-space: nowrap; }
+.tbl-id { display: block; font: 500 var(--t-micro)/1.5 var(--f-mono); letter-spacing: 0.04em; color: var(--ink-3); }
+.tbl-date { display: block; font: 500 var(--t-body)/1.4 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.tbl-you { display: flex; align-items: baseline; gap: var(--s2); margin: 6px 0 0; color: var(--ink); }
+.tbl-you::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--you); transform: translateY(-1px); }
+
+/* callout: this waits for you. A stamped tab on a ruled box. */
+.hold { position: relative; margin: var(--s3) 0 0; max-width: 780px; padding: var(--s5) var(--s5) var(--s4); background: var(--sheet); border: 1.5px solid var(--you); border-radius: 2px; display: flex; flex-direction: column; gap: var(--s2); }
+.hold-tab { position: absolute; top: 0; left: var(--s4); transform: translateY(-55%); margin: 0; padding: 3px 9px; background: var(--you); color: var(--on-you); font: 600 var(--t-micro)/1.3 var(--f-cond); letter-spacing: 0.1em; text-transform: uppercase; }
+.hold-what { margin: 0; font: 600 var(--t-lede)/1.35 var(--f-text); }
+.hold-why { margin: 0; max-width: 62ch; color: var(--ink-2); }
+.hold-meta { margin: var(--s1) 0 0; font: 400 var(--t-micro)/1.5 var(--f-mono); color: var(--ink-3); }
+
+/* checklist: your steps, in order. The box is empty until the step is done. */
+.todo { list-style: none; margin: 0; padding: 0; max-width: 780px; border-top: 2px solid var(--ink); }
+.todo > li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-items: start; padding: var(--s3) 0 14px; border-bottom: 1px solid var(--rule); }
+.todo-box { width: 16px; height: 16px; margin-top: 3px; border: 1.5px solid var(--you); background: var(--box); }
+.todo-done .todo-box { position: relative; border-color: var(--st-done); background: var(--st-done); }
+.todo-done .todo-box::after { content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 9px; border: solid var(--on-ink); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.todo-what { margin: 0; font-weight: 600; }
+.todo-how { margin: 2px 0 0; font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); }
+.todo-when { margin: 2px 0 0; text-align: right; font: 500 var(--t-micro)/1.6 var(--f-mono); color: var(--ink-2); white-space: nowrap; }
+.todo-when > span { display: block; }
+.todo-when > span + span { font-weight: 400; color: var(--ink-3); }
+@media (max-width: 520px) {
+  .todo > li { grid-template-columns: 18px minmax(0, 1fr); }
+  .todo-when { grid-column: 2; text-align: left; }
+  .todo-when > span { display: inline; }
+  .todo-when > span + span::before { content: " · "; }
+}
+
+/* the closing line: where the page's facts come from */
+.foot { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--rule-2); font: 400 var(--t-micro)/1.6 var(--f-mono); word-spacing: -0.22em; color: var(--ink-3); }
+
+/* ───────────────────────── 5. DRAWINGS (inline svg) ───────────────────────── */
+/* Every svg carries class "dwg" plus "dwg-wide" (viewBox 1200 wide, scrolls on a phone) or
+   "dwg-narrow" (viewBox 360 wide, never scrolls). Sizes below are in drawing units. */
+.dwg { display: block; width: 100%; height: auto; font-family: var(--f-cond); font-variant-numeric: tabular-nums; }
+.dwg-wide { min-width: 1056px; }
+.dwg-narrow { max-width: 360px; }
+
+/* text in drawings: ink by default, 11 to 12.5 units */
+.dwg text { fill: var(--ink); font-size: 12.5px; font-weight: 400; }
+.dwg .t { font-weight: 600; }                                   /* first line of a box, names */
+.dwg .t2 { font-size: 11.5px; fill: var(--ink-2); }             /* second line of a box */
+.dwg .t3 { font-size: 11.5px; fill: var(--ink-3); }             /* quiet notes */
+.dwg .tm { font-family: var(--f-mono); font-size: 11px; fill: var(--ink-2); }                    /* dates, lengths */
+.dwg .tm-b { font-family: var(--f-mono); font-size: 11px; font-weight: 500; fill: var(--ink); } /* a date that matters */
+.dwg .tm, .dwg .tm-b { word-spacing: -0.22em; }
+.dwg .tc { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--ink-2); } /* capitals */
+.dwg .al { font-size: 11.5px; font-weight: 500; fill: var(--ink-2); }                            /* arrow label */
+.dwg .on { fill: var(--on-you); }                               /* on an accent fill */
+.dwg .on-ink { fill: var(--on-ink); }                           /* on a solid ink fill */
+.dwg .mid { text-anchor: middle; }
+.dwg .end { text-anchor: end; }
+
+/* lanes: ruled bands, a colour key beside the name */
+.ln { fill: var(--sheet); }
+.ln-alt { fill: var(--band); }
+.ln-rule { fill: none; stroke: var(--rule-2); stroke-width: 1; }
+.ln-life { fill: none; stroke: var(--lane-3); stroke-width: 1.5; }  /* a lane that runs all the way through */
+.k1 { fill: var(--lane-1); }
+.k2 { fill: var(--lane-2); }
+.k3 { fill: var(--lane-3); }
+.k4 { fill: var(--lane-4); }
+.k5 { fill: var(--lane-5); }
+/* the ruler above the lanes (phases) and the frame lines */
+.rl { fill: var(--band); }
+.rl-rule { fill: none; stroke: var(--rule-3); stroke-width: 1; }
+.rl-cut { fill: none; stroke: var(--rule-2); stroke-width: 1; }
+
+/* step boxes. The shape says what kind of step; the outline colour says whose lane. */
+.bx { fill: var(--box); stroke: var(--rule-3); stroke-width: 1.5; }
+.in1 { stroke: var(--lane-1); }
+.in2 { stroke: var(--lane-2); }
+.in3 { stroke: var(--lane-3); }
+.in4 { stroke: var(--lane-4); }
+.in5 { stroke: var(--lane-5); }
+.bx-you { fill: var(--you); stroke: var(--you); }                 /* your step: the one solid accent */
+.bx-out { stroke-dasharray: 5 3; }                                /* an outside service: dashed, round ends */
+.bx-wait { stroke: var(--st-wait); stroke-dasharray: 2 3; }       /* a thing that waits: dotted, hatched */
+.bx-risk { stroke: var(--st-risk); stroke-width: 2; }             /* stopped or at risk */
+.bx-hand { stroke-width: 2.5; }                                   /* in hand: the same box, a heavier outline */
+.ck { fill: none; stroke-width: 1.5; }                            /* the cell of a check box */
+.ck-tick { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ms { fill: var(--ink); stroke: var(--sheet); stroke-width: 1.5; }  /* milestone diamond */
+.hatch { stroke: var(--st-wait); stroke-width: 1.25; }            /* the line inside a hatch pattern */
+.hatched { stroke: none; }                                        /* give it fill="url(#f1-hatch)", with the id of its own figure */
+.risk-mark { fill: var(--st-risk); }
+.risk-bang { fill: none; stroke: var(--on-ink); stroke-width: 1.5; stroke-linecap: round; }
+
+/* status of a bar or a box */
+.bar { fill: var(--box); stroke: var(--ink); stroke-width: 1.25; }                 /* to come */
+.bar-open { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-dasharray: 3 3; } /* start not fixed */
+.bar-done { fill: var(--st-done); stroke: var(--st-done); stroke-width: 1.25; }    /* done */
+.bar-hand { fill: var(--st-hand); stroke: none; }                                  /* in hand: the inked part */
+.bar-risk { fill: var(--box); stroke: var(--st-risk); stroke-width: 2; }           /* at risk */
+.bar-wait { fill: var(--box); stroke: var(--st-wait); stroke-width: 1; }           /* waits: put a .hatched rect on top */
+.done-tick { fill: none; stroke: var(--on-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mk-next { fill: var(--box); stroke: var(--st-next); stroke-width: 1.25; }         /* status square in a box corner: to come */
+.mk-done { fill: var(--st-done); stroke: var(--st-done); stroke-width: 1.25; }     /* done. In hand: a half-wide .mk-done on a .mk-next */
+.tgt { fill: var(--box); stroke: var(--ink-3); stroke-width: 1.25; }               /* a target that was set */
+.tgt-line { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+
+/* your sittings on a timeline */
+.sit { fill: var(--you); stroke: var(--sheet); stroke-width: 1.5; }
+.sit-o { fill: var(--sheet); stroke: var(--you); stroke-width: 1.5; }
+.sit-done { fill: var(--st-done); stroke: var(--sheet); stroke-width: 1.5; }  /* a sitting you have done: ink, no accent */
+.sit-lead { fill: none; stroke: var(--you); stroke-width: 1; }
+
+/* arrows */
+.ar { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round; }       /* hand-over */
+.ar-rep { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 3; }  /* report or word: information */
+.ar-note { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; } /* leader, no head */
+.ah { fill: var(--ink); stroke: none; }
+.ah-rep { fill: var(--ink-2); stroke: none; }
+.ring { fill: var(--sheet); stroke: var(--you); stroke-width: 1.5; }   /* a report reaches you */
+.rep-dot { fill: var(--lane-3); stroke: none; }                        /* where a report starts, on the life line */
+.cn { fill: var(--box); stroke: var(--ink); stroke-width: 1.25; }      /* "continues at the same letter" */
+
+/* time: axis, gridlines, today, deadline */
+.ax { fill: none; stroke: var(--rule-3); stroke-width: 1; }
+.tick { fill: none; stroke: var(--rule-2); stroke-width: 1; }
+.grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+.grid-wk { fill: none; stroke: var(--rule-2); stroke-width: 1; }
+.today { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.dl { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.flag { fill: var(--box); stroke: var(--ink); stroke-width: 1.25; }    /* the label box on a today or deadline line */
+.room { fill: var(--room); stroke: none; }
+.dim { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+
+/* state diagrams: round-ended nodes */
+.sn { fill: var(--box); stroke: var(--rule-3); stroke-width: 1.5; }
+.sn-now { stroke: var(--ink); stroke-width: 2.25; }
+.sn-you { fill: var(--you); stroke: var(--you); }
+.sn-start { fill: var(--ink); stroke: none; }
+.sn-end { fill: var(--box); stroke: var(--ink); stroke-width: 1.5; }
+
+/* screen maps: a box with a title bar */
+.sc { fill: var(--box); stroke: var(--rule-3); stroke-width: 1.25; }
+.sc-bar { fill: var(--band); stroke: var(--rule-3); stroke-width: 1.25; }
+.sc-you { stroke: var(--you); stroke-width: 2; }
+.sc-later { stroke-dasharray: 4 3; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<div class="page">
+  <!-- ATE's plan page (page/LOOK.md holds the rules). Replace each placeholder in angle quotes with this plan's words, or delete its part. Each
+       section answers one of LOOK.md's questions for this plan; cut what has no picture and no step for you. -->
+  <header class="mast">
+    <p class="mast-where"><span>Plan «NAME»</span><span>«the project, in plain words»</span><span>As of «date»</span></p>
+    <h1 class="mast-name">«what is being built, in a few words»</h1>
+    <p class="mast-lede">«one sentence on what this page is for»</p>
+    <div class="tiles">
+      <div class="tile">
+        <span class="tile-label">Where it stands</span>
+        <p class="tile-date">«Planned, Refined, Running or Done»</p>
+        <p class="tile-note">«one sentence on where the plan is»</p>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Current task</span>
+        <p class="tile-date">«the task in hand»</p>
+        <p class="tile-note">«when it is due: how long it takes once started»</p>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Final deadline</span>
+        <p class="tile-date">«the date, as you gave it, or: none set»</p>
+        <p class="tile-note">Everything is finished as soon as possible before it.</p>
+      </div>
+      <div class="tile tile-you">
+        <span class="tile-label">Waits for you</span>
+        <p class="tile-date">«your next step, or: nothing now»</p>
+        <p class="tile-note">«what it is, and how long it takes»</p>
+        <p class="tile-mark"><span class="mark mark-you">Yours to do</span></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <h2 class="sec-h">What you do now</h2>
+    <ol class="todo">
+      <li>
+        <span class="todo-box" aria-hidden="true"></span>
+        <div><p class="todo-what">«your next step, exactly as you type or click it»</p><p class="todo-how">«how, in one sentence»</p></div>
+        <p class="todo-when"><span>«Now»</span><span>«how long it takes»</span></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">Where the run stands</h2>
+    <!-- ATE writes the text between the next two marks from the run's record each time a phase changes. -->
+    <!-- ate-status -->
+    <p class="txt">The run has not started yet. Once it does, this part shows each phase's mark, written by ATE as each phase changes.</p>
+    <!-- /ate-status -->
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">Two dates only</h2>
+    <p class="txt">Only two deadlines are tracked: the final one, <span class="date">«the final deadline»</span>, and the current task's. Each phase carries how long it should take once it starts, not a date of its own. Everything is finished as soon as possible before the final deadline. Every length of time on this page is an estimate.</p>
+    <div class="tbl-scroll" tabindex="0" role="group" aria-label="Table. Scrolls sideways on a small screen.">
+      <table class="tbl">
+        <thead><tr><th scope="col">Phase</th><th scope="col">What it builds</th><th scope="col">How you can tell it works</th><th scope="col" class="tbl-end">Once started</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="tbl-id">Phase «n»</span>«title»</th>
+            <td>«what it builds, in plain words»</td>
+            <td>«its check, as a statement you could test yourself»</td>
+            <td class="tbl-end"><span class="tbl-date">«about 2 h»</span><span class="mark mark-est">estimate</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">Who does what, from start to finish</h2>
+    <figure class="fig" id="f1">
+      <div class="fig-head">
+        <span class="fig-no">Fig. 1</span>
+        <span class="fig-name">«the figure's one claim, in a few words»</span>
+        <span class="fig-meta">«Part A: what it covers»</span>
+        <span class="fig-swipe">Swipe sideways to see the whole drawing.</span>
+      </div>
+      <div class="fig-scroll" tabindex="0" role="group" aria-label="Swim-lane drawing. Scrolls sideways on a small screen.">
+        <svg class="dwg dwg-wide" viewBox="0 0 1200 452" role="img" aria-label="«what the drawing shows, in plain sentences»">
+          <defs>
+            <marker id="f1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0 1L10 5L0 9z"/></marker>
+          </defs>
+          <rect class="ln" x="0" y="0" width="1200" height="452"/>
+          <rect class="rl" x="0" y="4" width="1200" height="40"/>
+          <rect class="ln" x="0" y="44" width="1200" height="80"/>
+          <rect class="ln-alt" x="0" y="124" width="1200" height="80"/>
+          <rect class="ln" x="0" y="204" width="1200" height="80"/>
+          <rect class="ln-alt" x="0" y="284" width="1200" height="80"/>
+          <rect class="ln" x="0" y="364" width="1200" height="80"/>
+          <path class="ln-rule" d="M0 124H1200M0 204H1200M0 284H1200M0 364H1200"/>
+          <path class="rl-rule" d="M0 4H1200M0 44H1200M0 444H1200M128 4V444"/>
+          <g data-free>
+            <text class="tc" x="12" y="21">Part A</text>
+            <text class="t3" x="12" y="36">«what it covers»</text>
+            <rect class="k1" x="12" y="79" width="10" height="10"/>
+            <text class="t" x="28" y="88">You</text>
+            <rect class="k2" x="12" y="159" width="10" height="10"/>
+            <text class="t" x="28" y="168">The session</text>
+            <rect class="k3" x="12" y="239" width="10" height="10"/>
+            <text class="t" x="28" y="248">ATE itself</text>
+            <rect class="k4" x="12" y="319" width="10" height="10"/>
+            <text class="t" x="28" y="328">Agents</text>
+            <rect class="k5" x="12" y="399" width="10" height="10"/>
+            <text class="t" x="28" y="408">Outside</text>
+          </g>
+          <path class="ar" d="M268 84H310V164H323" marker-end="url(#f1-ah)"/>
+          <g>
+            <rect class="bx bx-you" x="140" y="62" width="128" height="44" rx="2"/>
+            <text class="t on" x="150" y="81">«your step»</text>
+            <text class="t2 on" x="150" y="96.5">«what it is»</text>
+          </g>
+          <g>
+            <rect class="bx in2" x="324" y="142" width="128" height="44" rx="2"/>
+            <text class="t" x="334" y="161">«the session's step»</text>
+            <text class="t2" x="334" y="176.5">«what it makes»</text>
+          </g>
+          <g data-free>
+            <text class="al" x="316" y="119">«the word»</text>
+          </g>
+        </svg>
+      </div>
+      <ul class="legend">
+        <li><svg class="key" viewBox="0 0 34 16" aria-hidden="true" focusable="false"><rect class="bx bx-you" x="2" y="2" width="30" height="12" rx="2"/></svg><span>Your step</span></li>
+        <li><svg class="key" viewBox="0 0 34 16" aria-hidden="true" focusable="false"><rect class="bx in2" x="2" y="2" width="30" height="12" rx="2"/></svg><span>A step of work</span></li>
+        <li><svg class="key" viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path class="ar" d="M2 8H31" marker-end="url(#f1-ah)"/></svg><span>A hand-over</span></li>
+      </ul>
+      <figcaption class="fig-cap"><b>«Figure 1 shows its one claim, in one sentence.»</b> «what the drawing cannot say, in plain sentences»</figcaption>
+    </figure>
+  </section>
+
+  <!-- Then a section for each other question of LOOK.md §1 this plan has something to show for: one cycle of the work,
+       what exists after each part, the finished thing. Each is a figure (LOOK.md §5 to §12) or a table. -->
+
+  <section class="sec">
+    <h2 class="sec-h">What can move the deadline, and what is still open</h2>
+    <ul class="list">
+      <li>«a thing that could move the final deadline, and how you would see it»</li>
+      <li>«a question still open, and who answers it»</li>
+    </ul>
+  </section>
+
+  <p class="foot">«where the facts come from: the plan's files by name». Every length of time is an estimate.</p>
+</div>

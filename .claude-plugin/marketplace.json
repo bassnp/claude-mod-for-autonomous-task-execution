@@ -1,0 +1,17 @@
+{
+  "name": "autonomous-task-execution",
+  "owner": {
+    "name": "bassnp"
+  },
+  "metadata": {
+    "description": "Autonomous Task Execution (ATE): a phase-by-phase work loop for Claude Code, with a checker per phase."
+  },
+  "plugins": [
+    {
+      "name": "ate",
+      "source": "./plugins/ate",
+      "version": "1.0.0",
+      "description": "Autonomous Task Execution: the phase-by-phase loop with a checker per phase, as a Claude Code plugin."
+    }
+  ]
+}
