@@ -20,6 +20,9 @@ type Kind = 'sdk' | 'composer' | 'bridge'
 const NAMED_Z: Record<Kind, string> = { sdk: 'SDK host', composer: 'terminal', bridge: 'phone' }
 const HANDOFF_Z = 'This needs your answer (BL-1).\n🔵 HANDOFF STOP'
 const OPEN_Z = 'use the blue theme\n\nATE: ATE reads a message as an answer only where it is the answer alone'
+// A message that answered nothing with BL-1 alone open, as it reaches the session: its text, then ATE's line naming BL-1.
+const noneZ = (text: string) => `${text}\n\nATE: ATE reads a message as an answer only where it is the answer alone (Done or Skip for a qa or a credential item), ` +
+  'so it recorded none from this one; open: BL-1 (goal). '
 const RESUMED_Z = 'ATE: the halt is cleared; the ate-phase skill goes on with the phase and carries any answer or note you sent.'
 const STOP_LINE_Z = "ATE: the run stays halted, and nothing was lifted or kicked: the operator's message asks to stop the run. " +
   "Stop it with ate_change's stop, their words with it, and build nothing else."
@@ -150,12 +153,12 @@ for (const kind of ['sdk', 'composer'] as const) {
       .toEqual([REACHED_Z, [['use the blue theme', null], 'answered', REACHED_Z, 0], 0, 'use the blue theme'])
   })
 
-  // Pinned as it is (slice B left a pause's messages as Phase 22 had them): at this pause, which reads as waiting on the
-  // operator, the stop request is recorded as the goal's answer, on both paths, as any message there is.
-  test(`PUB P24: K-1 at the pause after this phase reached with a handoff's banner, a stop request from the ${NAMED_Z[kind]} lifts nothing, kicks nothing and reaches the session`, async ($, on) => {
+  // At this pause, which reads as waiting on the operator, a stop request is recorded as no goal's answer, on both paths
+  // (Phase 24, VK-1): the goal stays open, and the message goes on to the session with ATE's line naming it.
+  test(`PUB P24: K-1 at the pause after this phase reached with a handoff's banner, a stop request from the ${NAMED_Z[kind]} answers nothing, lifts nothing, kicks nothing and reaches the session`, async ($, on) => {
     const w = await reachedZ($, on)
-    const [reply, status, held, kicks] = await sentZ($, w, 'stop the run', kind)
-    expect([reply, status, held, kicks, linesA(w, 'clear-kick').length]).toEqual([['stop the run', null], 'answered', REACHED_Z, 0, 0])
+    const [[text, drop], status, held, kicks] = await sentZ($, w, 'stop the run', kind) as [[unknown, unknown], ...unknown[]]
+    expect([String(text).startsWith(noneZ('stop the run')), drop, status, held, kicks, linesA(w, 'clear-kick').length]).toEqual([true, null, 'open', REACHED_Z, 0, 0])
   })
 }
 
@@ -256,4 +259,33 @@ for (const kind of ['sdk', 'composer'] as const) {
     await settleZ(w)
     expect([replies, [heldZ(w), kicksZ(w)], itemB(w, 'BL-1').status]).toEqual([[[`stop,\n\n${STOP_LINE_Z}`, null], [`stop the run,\n\n${STOP_LINE_Z}`, null]], before, 'open'])
   })
+}
+
+// ---- VK-1: a stop request at the pause after this phase reached with a handoff's banner ----
+
+// That pause reads as waiting on the operator (`waitsOnOperator`) and neither stop guard runs there (a pause is no wait and
+// no halt a message clears), so `messageAnswer`'s own rule keeps a stop request from answering the open goal.
+for (const kind of ['sdk', 'composer'] as const) {
+  test(`PUB P24: VK-1 at a pause that reads as waiting on the operator, a stop request from the ${NAMED_Z[kind]} is recorded as no goal's answer: the goal stays open, the pause stands, nothing is kicked and it reaches the session with ATE's line`, async ($, on) => {
+    const w = await reachedZ($, on)
+    const kicks = kicksZ(w)
+    const texts = ['stop the run', 'stop', 'please stop', 'stop the run,', 'kill the run']
+    const reached: string[] = []
+    for (const text of texts) {
+      const [said, drop] = replyZ(await sendZ($, text, kind))
+      await settleZ(w)
+      if (String(said).startsWith(noneZ(text)) && drop === null) reached.push(text)
+    }
+    expect([reached, itemB(w, 'BL-1').status, itemB(w, 'BL-1').answer ?? null, linesA(w, 'item-answered').length, heldZ(w), kicksZ(w) - kicks, linesA(w, 'clear-kick').length])
+      .toEqual([texts, 'open', null, 0, REACHED_Z, 0, 0])
+  })
+
+  for (const text of ['stop after this phase', "don't stop the run"]) {
+    test(`PUB P24: VK-1 at a pause that reads as waiting on the operator, "${text}" from the ${NAMED_Z[kind]} is no stop request: it is recorded as the goal's answer, and the pause stands`, async ($, on) => {
+      const w = await reachedZ($, on)
+      const sent = await sentZ($, w, text, kind)
+      expect([sent, String(itemB(w, 'BL-1').answer ?? ''), linesA(w, 'item-answered').length, linesA(w, 'clear-kick').length])
+        .toEqual([[[text, null], 'answered', REACHED_Z, 0], text, 1, 0])
+    })
+  }
 }
