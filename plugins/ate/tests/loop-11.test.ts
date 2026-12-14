@@ -272,8 +272,10 @@ const VIEW_N: LoopView = {
 const textN = (row: DASH.Span[]) => row.map(span => span.text).join('')
 test("PUB P17: N the settings tab's fixed rows show a small plan's critic and refine attacker on opus high, and a large plan's on opus max", () => {
   const settings: DASH.DashSettings = { checker: 'opus', budget: 300_000, cap: 30, stall: 20, timer: 60, hours: 'not set', yolo: true }
-  const rows = DASH.dash({ presence: 'run', view: VIEW_N, planned: null, now: NOW_N, bodyColumns: 95, maxRows: 60, ui: { tab: 'settings', offset: 0, opened: true, fold: 'roles' }, settings })
-    .rows.map(textN).filter(row => /^ {2}(Plan critic|Refine attacker)/.test(row))
+  // Phase 25 slice F1: the Sonnet builder's row makes the table one row taller, so the last of these rows is on the page
+  // read two rows down; the two pages are read, each row once.
+  const rows = [...new Set([0, 2].flatMap(offset => DASH.dash({ presence: 'run', view: VIEW_N, planned: null, now: NOW_N, bodyColumns: 95, maxRows: 60, ui: { tab: 'settings', offset, opened: true, fold: 'roles' }, settings })
+    .rows.map(textN)))].filter(row => /^ {2}(Plan critic|Refine attacker)/.test(row))
   const role = (name: string, model: string, effort: string) => `${`  ${name}`.padEnd(32)}${model.padEnd(10)}${effort}`
   expect(rows).toEqual([
     role('Plan critic, small plan', 'opus', 'high'), role('Plan critic, large plan', 'opus', 'max'),
