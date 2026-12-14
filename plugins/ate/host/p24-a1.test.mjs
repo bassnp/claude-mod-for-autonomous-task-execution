@@ -620,11 +620,15 @@ test('PUB P24: A1 the idea skill asks one pick a question, never a question with
   assert.ok(ideaPart(TALK).includes(ONE_PICK), ONE_PICK);
 });
 
-test('PUB P24: A1 the plan skill searches a brief for not decided before the say-back, names every open part there, and asks each in a round of its own', () => {
+test('PUB P24: A1 the plan skill searches a brief for not decided before the say-back, names every open part there, and asks each in a round of its own, an open hours section only where office hours are not set already', () => {
   const search = "**With a brief, find every open part first:** search the brief for `not decided` with the Grep tool; each line it finds from `## Goal` on is an open part, a section or a key's purpose or scope, and the say-back names every one as still open.";
   assert.ok(planPart(SAY_BACK).includes(search), search);
   const ask = "- **Ask every open part the search found (§2), each in a round of its own,** before the plan is drawn, whatever the brief's answer for where it is silent; none is left out.";
-  assert.ok(planPart(PLAN_TALK).includes(ask), ask);
+  const talk = planPart(PLAN_TALK);
+  assert.ok(talk.includes(ask), ask);
+  // The hours rule's exception, in the same bullet, and the hours rule it defers to, unchanged.
+  assert.ok(talk.includes(`${ask} An open hours section is asked only where ATE's office hours are not set already, as the hours rule below says: where they are set, it is not asked, the set hours stand, and the say-back names them beside it.\n`), 'the open hours section');
+  assert.ok(talk.includes('Asked once per plan, and only if they are not set already.'), 'the hours rule');
   // The search's bound, on briefs as the template makes them: the head note names `not decided` too, so the lines from
   // `## Goal` on are exactly the open parts (edge case 11: one part open is asked, and nothing else), and a complete
   // brief has none.
