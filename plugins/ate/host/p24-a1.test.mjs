@@ -537,11 +537,10 @@ test("PUB P24: A1 the idea skill never writes its recommendation as an answer: a
   assert.ok(ideaPart(TALK).includes('**The recommended option** fits the idea and the project best. It is an option to pick, never an answer: it enters the brief only when the operator picks it.'), 'where the talk is described');
 });
 
-test('PUB P24: A1 the idea skill never fills a section unasked: a section left open is asked or reads not decided, and to stop asking early it writes not decided', () => {
+test('PUB P24: A1 the idea skill never fills a section unasked: a section left open is asked, in the order above', () => {
   const talk = ideaPart(TALK);
   for (const line of [
-    "- **Never fill a section unasked.** A section the idea does not answer and the project's files do not show is asked, in the order above, or it reads `not decided`.",
-    'To stop asking early, write `not decided` for each section not yet asked: planning asks those.',
+    "- **Never fill a section unasked.** A section the idea does not answer and the project's files do not show is asked, in the order above.",
     // The round's order, and its last question, stay.
     'then the deadline, the hours, the small choices, the switches, Sonnet, and the answer for where the brief is silent.',
   ]) assert.ok(talk.includes(line), line);
@@ -551,10 +550,10 @@ test("PUB P24: A1 a deadline or a key's scope the operator never gave reads not 
   assert.ok(ideaPart(WRITE).includes("So a deadline the operator never gave reads `not decided`, never `none set, as soon as possible`; a key's scope they never gave reads `narrowest scope: not decided`."), 'the worked contrast');
 });
 
-test("PUB P24: A1 a named key's purpose and scope are asked or read not decided, and a key the operator did not name is never written unasked", () => {
+test("PUB P24: A1 a named key's purpose and scope are asked, reading not decided only by the operator's word, and a key the operator did not name is never written unasked", () => {
   const talk = ideaPart(TALK);
   for (const line of [
-    '- **Keys.** A key the operator named is listed, and its purpose and its narrowest scope are asked too, or read `not decided` in its line.',
+    "- **Keys.** A key the operator named is listed, and its purpose and its narrowest scope are asked too; either reads `not decided` in its line only by the operator's word.",
     "A key the operator did not name is never written unasked: the names the stack needs are a question's recommended option, and each enters the brief only by the operator's pick.",
   ]) assert.ok(talk.includes(line), line);
 });
@@ -584,4 +583,66 @@ test('PUB P24: A1 a key line whose purpose or scope reads not decided passes the
   // Planning asks such a part, as it asks a section that reads not decided.
   const talk = between(textOf(PLAN_SKILL), '## 3. The talk, in rounds', '## 4. Draft the plan');
   assert.ok(talk.includes("ask only what it leaves open: a section, or a key's purpose or scope, that reads `not decided`,"), 'planning asks it');
+});
+
+// 2026-12-14, Phase 24 attempt 3, slice R2 (validator 4's N1, F1 to F3 and N4): the idea's talk goes on until no section
+// is open, `not decided` is the operator's word, and a question has one pick; planning searches a brief for its open
+// parts before the say-back and asks each, asks a key's purpose or scope of that key, and writes nothing unpicked.
+const SAY_BACK = ['## 2. Say back what you understood', '## 3. The talk, in rounds'];
+const PLAN_TALK = ['## 3. The talk, in rounds', '## 4. Draft the plan'];
+const planPart = ([from, to]) => between(textOf(PLAN_SKILL), from, to);
+const ONE_PICK = '- **One pick a question.** Never a question with several picks: where the answer is a list (what is out, the small choices ATE may settle), each option is a whole list, picked as one.';
+// The lines the plan skill's search finds in a brief: those that hold `not decided`, from `## Goal` on.
+const openParts = (brief) => {
+  const lines = brief.split('\n');
+  return lines.slice(lines.findIndex((line) => /^## Goal\s*$/.test(line))).filter((line) => line.includes('not decided'));
+};
+
+test("PUB P24: A1 the idea skill's talk goes on until no section is open, round after round, never ending after one question with sections still open", () => {
+  const rule = "- **The talk goes on until no section is open.** After each answer, ask the next section still open, in the order above, one round after another. Write the brief (§4) only when each section the idea and the project's files leave open has the operator's answer.";
+  const talk = ideaPart(TALK);
+  assert.ok(talk.includes(rule), rule);
+  // Beside the round's own rule, where a session that has asked one question reads it.
+  assert.ok(talk.includes(`and end the turn on it.\n${rule}\n`), 'the next rule after: A round is one question');
+});
+
+test("PUB P24: A1 not decided is the operator's word in the idea skill: a section reads it only where the operator answers so or stops the asking, never a section the skill chose not to ask", () => {
+  const talk = ideaPart(TALK);
+  for (const line of [
+    "- **Never fill a section unasked.** A section the idea does not answer and the project's files do not show is asked, in the order above. **`not decided` is the operator's word, never yours:** a section reads it only where the operator answers so. Where they tell you to stop asking, each section not yet asked reads `not decided`, and planning asks those.",
+    "either reads `not decided` in its line only by the operator's word.",
+  ]) assert.ok(talk.includes(line), line);
+  // The free choice is gone, for a section and for a key's purpose or scope.
+  for (const gone of ['or it reads `not decided`.', 'To stop asking early', 'or read `not decided` in its line']) assert.ok(!textOf(IDEA_SKILL).includes(gone), gone);
+});
+
+test('PUB P24: A1 the idea skill asks one pick a question, never a question with several picks: an option for a list is a whole list', () => {
+  assert.ok(ideaPart(TALK).includes(ONE_PICK), ONE_PICK);
+});
+
+test('PUB P24: A1 the plan skill searches a brief for not decided before the say-back, names every open part there, and asks each in a round of its own', () => {
+  const search = "**With a brief, find every open part first:** search the brief for `not decided` with the Grep tool; each line it finds from `## Goal` on is an open part, a section or a key's purpose or scope, and the say-back names every one as still open.";
+  assert.ok(planPart(SAY_BACK).includes(search), search);
+  const ask = "- **Ask every open part the search found (§2), each in a round of its own,** before the plan is drawn, whatever the brief's answer for where it is silent; none is left out.";
+  assert.ok(planPart(PLAN_TALK).includes(ask), ask);
+  // The search's bound, on briefs as the template makes them: the head note names `not decided` too, so the lines from
+  // `## Goal` on are exactly the open parts (edge case 11: one part open is asked, and nothing else), and a complete
+  // brief has none.
+  const keyOpen = SHOP.Keys[0].replace(/narrowest scope: .*$/, 'narrowest scope: not decided');
+  const open = filledBrief({ ...SHOP, 'Out of scope': ['not decided'], 'Style reference': ['not decided'], 'Keys': [keyOpen, SHOP.Keys[1]] });
+  assert.deepEqual(checkBrief(open, 'BRIEF_SHOP.md'), PASSED);
+  assert.deepEqual(openParts(open), ['not decided', 'not decided', keyOpen]);
+  assert.equal(open.split('\n').filter((line) => line.includes('not decided')).length, 4, 'the head note holds not decided too');
+  assert.deepEqual(openParts(withAnswer('Style reference', ['not decided'])), ['not decided']);
+  assert.deepEqual(openParts(GOOD), []);
+});
+
+test("PUB P24: A1 the plan skill asks a key's open purpose or scope of that key by its name, never from another key's answer or an option's preview, and records both in a MADE row and Phase 0's item", () => {
+  const rule = "- **A key's open purpose or scope is asked of that key, by its name,** never taken from another key's answer or from an option's preview. Record the answer as a MADE row that names the key and holds its purpose and its narrowest scope both; Phase 0's credential item for that key carries those words.";
+  assert.ok(planPart(PLAN_TALK).includes(rule), rule);
+});
+
+test('PUB P24: A1 the plan skill asks one pick a question, never a question with several picks, and an option the operator did not pick is never written into the plan', () => {
+  const talk = planPart(PLAN_TALK);
+  for (const line of [ONE_PICK, 'What the operator did not pick is not in the plan: an option left unpicked is never written as scope, as out of scope, or as a choice.']) assert.ok(talk.includes(line), line);
 });
