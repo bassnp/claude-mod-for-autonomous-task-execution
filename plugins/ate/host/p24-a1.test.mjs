@@ -681,3 +681,50 @@ test("PUB P24: A1 a picked list is written as its items, never its label: the op
   const plan = "picked as one. The option's own text holds the list's items, and the plan and its MADE row hold the items of the picked list, one line each where the form asks it, never a label that stands for them. What the operator did not pick";
   assert.ok(planPart(PLAN_TALK).includes(plan), plan);
 });
+
+// 2026-12-14, Phase 24 attempt 4, slice R3, after validator 3 (its F-1) and probe P1: a background helper's Bash command
+// that began with a here-document drew Claude Code's own "can't be sure it read this command" prompt, which in a helper
+// has no countdown, so the run waited on a person. The same work as a script written by the Write tool and one plain
+// command drew none. So each helper with a shell is told to keep its commands plain, and planning's critic brief says so.
+const AGENT = (name) => at(`../agents/${name}.md`);
+const paragraphsOf = (text) => text.split(/\n\n+/);
+const PLAIN = 'Bash command you send is plain, one command a call, and never holds a here-document';
+const SCRIPT = 'a script you need goes in a file by the Write tool (under your own scratch folder where your brief lets you write none in the project) and is run by one plain command';
+const WHY = 'because Claude Code stops and asks the operator about a command it cannot read, and for a helper that question has no time limit, so the whole run waits';
+const BUILDER_RULE = `A ${PLAIN}; ${SCRIPT}, ${WHY}.`;
+
+for (const name of ['opus-high', 'opus-xhigh']) {
+  test(`PUB P24: A1 ${name}.md tells its builder a command is plain with no here-document, a script in a file run by one plain command, and why, in its work paragraph`, () => {
+    const work = paragraphsOf(textOf(AGENT(name))).filter((paragraph) => paragraph.includes('Commit only when your brief says so.'));
+    assert.equal(work.length, 1, `${name}.md has one work paragraph`);
+    assert.ok(work[0].endsWith(`Commit only when your brief says so. ${BUILDER_RULE}`), `${name}.md's work paragraph ends on the rule: ${BUILDER_RULE}`);
+  });
+}
+
+test('PUB P24: A1 opus-max.md tells either role a command is plain with no here-document and why, and its builder a script in a file, in a paragraph before As a builder, the critic still creating no file', () => {
+  const paragraphs = paragraphsOf(textOf(AGENT('opus-max')));
+  const rule = `In either role, a ${PLAIN}, ${WHY}. As a builder, ${SCRIPT}.`;
+  const where = paragraphs.indexOf(rule);
+  assert.ok(where >= 0, `opus-max.md has the paragraph: ${rule}`);
+  assert.ok(paragraphs[where - 1].split('\n').pop().startsWith('You are dispatched for '), 'it follows the opening line');
+  assert.ok(paragraphs[where + 1].startsWith('As a builder:'), 'it comes before the builder paragraph');
+  assert.ok(paragraphs.some((paragraph) => paragraph.startsWith('As the critic:') && paragraph.includes('While checking, never create, edit or delete a file.')), 'the critic still creates, edits or deletes no file');
+});
+
+test('PUB P24: A1 sonnet-high.md still has no shell and no file-writing tool, so it holds no plain-command rule', () => {
+  const text = textOf(AGENT('sonnet-high'));
+  const tools = /\ntools: (.*)\n/.exec(text);
+  assert.ok(tools, 'sonnet-high.md names its tools');
+  const names = tools[1].split(',').map((tool) => tool.trim());
+  for (const tool of ['Bash', 'PowerShell', 'Monitor', 'Write', 'Edit', 'NotebookEdit']) assert.ok(!names.includes(tool), `no ${tool}`);
+  assert.ok(!text.includes('here-document'), 'no plain-command rule');
+});
+
+test("PUB P24: A1 the plan skill's critic brief carries the plain command with no here-document, in its one sentence, and the critic still creates, edits or deletes no file", () => {
+  const critic = between(textOf(PLAN_SKILL), '## 5. The critic', '## 6. The checker');
+  const clause = 'it reads only and creates, edits or deletes no file, and a command it runs is one plain command with no here-document; it returns a numbered list of findings';
+  assert.ok(critic.includes(clause), clause);
+  const sentence = between(critic, 'Its brief carries the rules it needs:', '`VERDICT: PASS` or `VERDICT: FAIL`.');
+  assert.ok(sentence.includes(clause), 'the clause is in the sentence that lists what the brief carries');
+  assert.ok(!/[.)] [A-Z]/.test(sentence.replace(/`[^`]*`/g, '')), 'that sentence stays one sentence');
+});
