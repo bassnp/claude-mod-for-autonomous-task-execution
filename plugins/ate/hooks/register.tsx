@@ -15,7 +15,7 @@ import {
   readLedger, refreshPrompt, reserveRequestLines, resolutionOf, restoredCourse, resumeAt, apiErrorWait, API_ERROR_HALT, limitEnd, CHECKER_ERROR_HALT, branchMove, branchHalt, addonMoved, addonUpdate, addonHalt, busyRetry, heldWords, HELD_PRINT, unreadPrint, surveyRefusal, shellNamesLocked, shellReadsOnly, shellUnclear, shellWritesGovernance, stallPrompt, lostPrompt,
   TOOL_ACTS, MACHINE_FORMS, MACHINE_KEYS, MACHINE_STEPS, machineStep, machineValue, noticeLets, SETTING_KEYS, settingEnds, settingStep, settingStop, settingValue, stallIn, untilDue, untilParse, untilSteps, untilText, startsHeadlessClaude, statusLine, tickTake, turnRefusal, compactRetried, COMPACT_RETRIES, unrefreshedPrompt,
   reparked, stopAsked, typedAnswer, uncovered, unparkedBy, utf8Bytes, validatorBrief, verdictOf, VALIDATOR_PROMPT, VERSION_FLOOR, VERSION_TESTED, versionVerdict, walkOf, yoloAllows,
-  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf, SONNET_BUILDER,
+  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf, SONNET_BUILDER, phaseBuilder, builderMoved, OPUS_BUILDER, INLINE_TIER,
   RECHECK_PROMPT, recheckBrief, recheckChecks, recheckCount, recheckVerdictOf, recheckStands, reopenPhase,
 } from './loop'
 import type {
@@ -1456,9 +1456,11 @@ async function skillArgs(
   // `page: stale` where the plan page's block was written since the last kick's line (Phase 17 slice F §3; `pageWritten`).
   const stale = await read($, pageStale)
   if (stale) await update($, pageStale, () => false)
+  // The try's builder where it is not the block's own tier: a phase on the Sonnet builder moved up, or with the switch off.
+  const builder = phaseBuilder(phase, loop.sonnet === true)
   return kickArgs({
     cause, n: phase.n, plan: record.plan, attempt: phase.attempts, heading: phase.title, ...more, followUps: await openFollowUps($, loop), items: await openItems($, loop),
-    ...(stale ? { stale: true } : {}),
+    ...(stale ? { stale: true } : {}), ...(builder === null || builder === tierOf(phase.snapshot?.block ?? null) ? {} : { builder }),
   })
 }
 
@@ -3604,15 +3606,21 @@ async function failedClaim($: EngineInterface, read: LoopState, verdict: PhaseVe
     return act($, read, { kind: 'halt', reason: failedOf("the run's record", 'read', error), banner: null }, changes)
   }
   const n = read.baseline as number
-  record = failPhase(record, n, verdict, reason)
+  // A phase on the Sonnet builder moves up at its second FAIL (Phase 25, rule 4), once: its mark is new in this write.
+  const before = record.phases.find(each => each.n === n)?.movedUp
+  record = builderMoved(failPhase(record, n, verdict, reason), n, read.sonnet === true)
   const phase = record.phases.find(each => each.n === n)
+  const moved = before === undefined && phase?.movedUp !== undefined ? { event: 'builder-moved-up', phase: n, attempt: phase.movedUp, from: SONNET_BUILDER, to: OPUS_BUILDER } : null
   if (phase?.status === 'blocked') {
     const files = [...new Set(phase.verdicts.filter(each => each.verdict !== 'PASS').map(each => each.evidence))].slice(-5)
     const why = `blocked: phase ${n} failed its checker five times; its reasons are in ${files.join(', ')}`
     return act($, read, { kind: 'halt', reason: why, banner: '🛑 BLOCKED STOP' }, changes, record)
   }
   const cap = read.cap ?? REKICK_CAP
-  if (read.rekicks >= cap) return act($, read, { kind: 'halt', reason: `re-kick cap ${cap} reached`, banner: null }, changes, record)
+  if (read.rekicks >= cap) {
+    if (moved !== null) await log($, moved)
+    return act($, read, { kind: 'halt', reason: `re-kick cap ${cap} reached`, banner: null }, changes, record)
+  }
   // The moment until the re-kick is set in this write (S10p, finding 3b): refreshing, the same phase in hand.
   const moment = { kind: 'refreshing' as const, cause: 'fail' as const, from: n, next: n }
   const step = await recorded($, record, now => (sameRun(now, read) ? { ...unmarked({ ...now, pending: null, rekicks: now.rekicks + 1 }), moment } : undefined))
@@ -3624,6 +3632,7 @@ async function failedClaim($: EngineInterface, read: LoopState, verdict: PhaseVe
   try {
     await notice($, 'sent-back', `${mark('running')} · ${nameOf(read)} phase ${n}: the check sent it back; try ${(phase?.attempts ?? 0) + 1} starts`)
     await log($, { event: 'failed', phase: n, attempt: verdict.attempt, fails: phase?.fails ?? null, evidence: verdict.evidence })
+    if (moved !== null) await log($, moved)
   } finally {
     $.clock.after(500, () => compactAndRekick($, again, false, verdict.evidence))
   }
@@ -6725,6 +6734,22 @@ async function builderSpawn($: EngineInterface, e: { agentId?: string; subagent_
   await log($, { event: 'builder-spawn', phase: phase.n, attempt: spawn.attempt, type: spawn.type, model: spawn.model })
 }
 
+// The Sonnet builder's call refused where `phaseBuilder` does not answer it for the phase in hand (Phase 25, rule 4): a
+// phase moved up, a run with the switch off, a phase on another tier. Only while a run is armed, and only that type: the
+// refusal names the builder to use, with one `guard-deny` line. null for any other call.
+async function builderRefusal($: EngineInterface, e: { agentId?: string; subagent_type?: string }): Promise<string | null> {
+  if (e.subagent_type !== SONNET_BUILDER) return null
+  const state = await load($)
+  if (state === null || !state.armed || typeof state.baseline !== 'number') return null
+  const phase = (await recordFor($, state)).phases.find(each => each.n === state.baseline)
+  if (phase === undefined) return null
+  const builder = phaseBuilder(phase, state.sonnet === true)
+  if (builder === SONNET_BUILDER) return null
+  const use = builder === null || builder === INLINE_TIER ? OPUS_BUILDER : builder
+  await log($, { event: 'guard-deny', tool: 'Agent', target: SONNET_BUILDER, why: 'builder', phase: phase.n, agentId: e.agentId ?? null })
+  return `ate: phase ${phase.n} is built by ${use} this try, not ${SONNET_BUILDER}: call the Agent tool again with subagent_type ${use}`
+}
+
 // The checker writes nothing (design note 2, item 3): it has no tool that writes a file, and as belt and braces a Write,
 // Edit or NotebookEdit carrying the pending checker's id is refused, with a `guard-deny` line. null for any other call.
 const CHECKER_WRITES = 'ate: the checker writes nothing; ate records its report'
@@ -7389,13 +7414,13 @@ async function cycleStep($: EngineInterface, loop: LoopState, action: Extract<Ac
   return { record: counted.record, stalls: counted.stalls, halt: { kind: 'halt', reason: cycleHalt(n), banner: action.banner, ...named } }
 }
 // The hand-off sentence a refresh's kick carries where its phase's count stands at the 2nd refresh in a row with no
-// progress, named for the block's `Runner tier` (`cycleHandoffLine`); undefined otherwise, or where the record cannot be read.
+// progress, named for the try's builder (`phaseBuilder`, `cycleHandoffLine`); undefined otherwise, or where the record cannot be read.
 async function cycleHandoff($: EngineInterface, loop: LoopState): Promise<string | undefined> {
   const n = loop.baseline
   if (typeof n !== 'number') return undefined
   const phase = (await recordFor($, loop).catch(() => null))?.phases.find(each => each.n === n)
   if (phase?.cycle === undefined || phase.cycle.stalls < CYCLE_HANDOFF) return undefined
-  return cycleHandoffLine(n, tierOf(phase.snapshot?.block ?? null))
+  return cycleHandoffLine(n, phaseBuilder(phase, loop.sonnet === true))
 }
 // A clear of a halt (DECISIONS 885 (2)): every phase's count starts again from 0, with the print taken now, written onto the
 // cleared run.
@@ -13074,6 +13099,8 @@ export const register: Register = (on, options) => {
   on('tool.call', { tool: 'TodoWrite' }, async ($, e, next) => withBudgetNote($, e.agentId, await next(e)))
     .catch(($, e, next) => passOnFailed(later($), 'tool.call{TodoWrite}', e, next))
   on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
+    const refused = await builderRefusal($, e as { agentId?: string; subagent_type?: string }).catch(noted($, "the builder's guard could not be read"))
+    if (typeof refused === 'string') return { deny: refused }
     await builderSpawn($, e as { agentId?: string; subagent_type?: string; model?: string }).catch(noted($, "the builder's spawn could not be noted"))
     return withBudgetNote($, e.agentId, await next(e))
   }).catch(($, e, next) => passOnFailed(later($), 'tool.call{Agent}', e, next))

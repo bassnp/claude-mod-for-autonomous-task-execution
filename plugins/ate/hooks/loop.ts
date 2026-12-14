@@ -68,6 +68,9 @@ export type PhaseRecord = {
   attempts: number
   // FAILs since the operator last cleared the run: the fifth blocks the row.
   fails: number
+  // The try from which `ate:opus-high` builds a phase on the Sonnet builder whose check FAILed twice (Phase 25,
+  // `builderMoved`); absent until then, and kept after, through a clear, a refresh and a re-arm.
+  movedUp?: number
   // The phases its `Needs:` line names, and its `P0.<k>` items by id (design note 4, section E(3)); null with no `Needs:`
   // line: every earlier phase.
   needs: (number | string)[] | null
@@ -3597,13 +3600,15 @@ export function runPhaseLine(n: number, plan: string, attempt: number, heading: 
 
 // The ate-phase skill's args line (design note 2, section 7), which the skill prints first: the cause, then the phase line,
 // then after a FAIL the file that holds the checker's reasons, then after the checker's PASS (`checked`) the checked line,
-// as the prompt form carries it, then the compaction-cycle guard's hand-off (`handoff`), then after an unpark `operatorAnswered`'s line as it is, then each open follow-up's line
+// as the prompt form carries it, then the try's builder where it is not the block's (`builder`), then the compaction-cycle guard's hand-off (`handoff`), then after an unpark `operatorAnswered`'s line as it is, then each open follow-up's line
 // (design note 4, section D), then each open item's line of the phase (`openItemLine`), then a note the operator sent with
 // a resume. One line, but for what the operator typed.
 export function kickArgs(kick: {
   cause: string; n: number; plan: string; attempt: number; heading: string; failed?: string; checked?: boolean; answer?: string | null; note?: string
   // The compaction-cycle guard's sentence at the 2nd refresh in a row with no progress (`cycleHandoffLine`).
   handoff?: string
+  // This try's builder where it is not the block's `Runner tier` (`phaseBuilder`; Phase 25, rule 4).
+  builder?: string
   followUps?: { id: string; item: string; used: string; chosen: string }[]
   items?: { id: string; kind: string; text: string; recommended?: string }[]
   // The plan page's status block was written since the last kick (Phase 17 slice F §3): the skill republishes the page.
@@ -3613,6 +3618,7 @@ export function kickArgs(kick: {
     kick.cause, runPhaseLine(kick.n, kick.plan, kick.attempt, kick.heading), kick.stale === true ? "page: stale (read RUN_LIFE.md in this skill's folder first)" : null,
     kick.failed === undefined ? null : `The checker's reasons: ${kick.failed}.`,
     kick.checked === true ? CHECKED_LINE : null,
+    kick.builder === undefined ? null : `This try's builder is ${kick.builder}, in place of the block's Runner tier: start it with the Agent tool's subagent_type ${kick.builder}.`,
     kick.handoff ?? null,
     kick.answer ?? null,
     ...(kick.followUps ?? []).map(followUpLine),
@@ -3765,6 +3771,23 @@ function answerLines(followUps: { id: string; item: string; used: string; chosen
 export const SHIPPED_TIERS = ['ate:opus-high', 'ate:opus-xhigh', 'ate:opus-max', 'ate:sonnet-high', 'ate:sonnet-builder']
 // The builder on Sonnet (Phase 25): a phase on it runs only where the plan's Constraints carry the operator's line.
 export const SONNET_BUILDER = 'ate:sonnet-builder'
+// The builder a phase on the Sonnet builder moves up to (Phase 25, rule 4).
+export const OPUS_BUILDER = 'ate:opus-high'
+
+// Who builds the current try of a phase (Phase 25, rule 4), the one answer every part reads: the block's own `Runner tier`
+// (`tierOf`), but for a block on the Sonnet builder, which keeps it only with the run's switch on (`sonnet`) and no
+// moved-up mark; else `ate:opus-high`.
+export function phaseBuilder(phase: PhaseRecord, sonnet: boolean): string | null {
+  const tier = tierOf(phase.snapshot?.block ?? null)
+  if (tier !== SONNET_BUILDER) return tier
+  return sonnet && phase.movedUp === undefined ? SONNET_BUILDER : OPUS_BUILDER
+}
+
+// A FAIL recorded on phase `n` (`failPhase`) moves it up where its try was the Sonnet builder's and its FAILs since the last
+// clear are two or more: its next try is `ate:opus-high`'s, kept as `movedUp`. The same record where it does not move.
+export function builderMoved(record: RunRecord, n: number, sonnet: boolean): RunRecord {
+  return withPhase(record, n, phase => (phase.fails >= 2 && phaseBuilder(phase, sonnet) === SONNET_BUILDER ? { ...phase, movedUp: phase.attempts + 1 } : phase))
+}
 // The sixth value a block's `Runner tier` may take (DECISIONS 885 (1)): no agent, but the session itself builds the phase.
 export const INLINE_TIER = 'inline'
 
