@@ -4650,8 +4650,8 @@ async function messageAnswer($: EngineInterface, loop: LoopState, text: string, 
   }
   let open = held?.items.filter(item => item.status === 'open') ?? []
   const waiting = open.filter(item => WAITING_KINDS.includes(item.kind))
-  // A message that asks to stop the run (`stopAsked`) answers no item, at a pause that reads as waiting on the operator too,
-  // where neither stop guard of the message's path runs first (Phase 24, VK-1).
+  // A message that asks to stop the run (`stopAsked`) answers no item, at a pause that reads as waiting on the operator
+  // too, where neither stop guard of the message's path runs first (Phase 24, VK-1).
   const only = !stopAsked(text) && held !== null && waitsOnOperator(loop) && waiting.length === 1 ? waiting[0] : undefined
   // A goal message past the cap answers with its first 2,000 characters, redacted first (DECISIONS, 2026-10-18 (c)).
   const words = only?.kind === 'goal' ? redact(text.trim()).slice(0, ANSWER_TEXT_CAP) : text
