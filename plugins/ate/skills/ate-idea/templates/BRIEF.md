@@ -18,7 +18,7 @@
 
 ## Keys
 - «KEY_NAME», for «what it is for»; narrowest scope: «the least access it needs»
-«one line per key in the form above, its name in an environment variable's shape; for no key, write: none»
+«one line per key in the form above, its name in an environment variable's shape, and not decided for a purpose or a scope you have not given; for no key, write: none»
 
 ## What you try at the end
 «what you will try yourself before the work counts as done: the QA sign-off»
