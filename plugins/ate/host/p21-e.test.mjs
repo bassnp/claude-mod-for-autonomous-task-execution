@@ -32,10 +32,11 @@ const count = (text, words) => text.split(words).length - 1;
 
 // 885 (1): `inline` is a fifth `Runner tier` value, not a fifth agent. What counts as a small phase is said once, in the
 // planner's text, and the planner writes `inline` only where the operator asked for it; no default is named for it.
-test("PUB P21: E the plan skill takes inline as a Runner tier value beside the four agent types, says once what a small phase is and writes inline only where the operator asked for it, and the plan template lists it", () => {
+test("PUB P21: E the plan skill takes inline as a Runner tier value beside the five agent types, says once what a small phase is and writes inline only where the operator asked for it, and the plan template lists it", () => {
   const tier = lineOf(section(textOf(PLAN), '## 4. Draft the plan', '## 5. The critic'), '- **`Runner tier`:**');
   for (const type of ['`ate:opus-high`', '`ate:opus-xhigh`', '`ate:opus-max`', '`ate:sonnet-high`']) assert.ok(tier.includes(type), `the tier line names ${type}`);
-  assert.ok(tier.includes("`inline` is a fifth value and names no agent: the session builds the phase itself, with no builder call, and ATE's checker still checks it."), 'inline is a value, and who builds it');
+  // Phase 25 slice D: a sixth value, beside the five agent types.
+  assert.ok(tier.includes("`inline` is a sixth value and names no agent: the session builds the phase itself, with no builder call, and ATE's checker still checks it."), 'inline is a value, and who builds it');
   const SMALL = 'It is for a small phase only: one change to a few files, made and proven in a few commands, with nothing to research first and no interface, contract or data shape that later phases build on.';
   assert.ok(tier.includes(SMALL), 'what counts as a small phase');
   assert.ok(tier.endsWith(' Write `inline` only where the operator asked for it, never on your own judgment.'), 'the planner marks no phase inline unasked');
@@ -46,7 +47,7 @@ test("PUB P21: E the plan skill takes inline as a Runner tier value beside the f
   const all = [PLAN, TODO, REFINE, PHASE, RULEBOOK].map(textOf).join('\n');
   assert.equal(count(all, 'small phase only'), 1, 'what counts as small is said once');
   assert.equal(count(all, 'made and proven in a few commands'), 1, 'what counts as small is said once');
-  assert.equal(lineOf(textOf(TODO), '- Runner tier: «'), '- Runner tier: «one of ate:opus-high, ate:opus-xhigh, ate:opus-max, ate:sonnet-high; or inline, only where the operator asked for it»', "the template's placeholder");
+  assert.equal(lineOf(textOf(TODO), '- Runner tier: «'), '- Runner tier: «one of ate:opus-high, ate:opus-xhigh, ate:opus-max, ate:sonnet-high; ate:sonnet-builder, only in a plan with the Sonnet builder line; or inline, only where the operator asked for it»', "the template's placeholder");
 });
 
 test("PUB P21: E the phase skill has the session build an inline phase itself with no builder call, sends any other phase to its builder first whatever its size, and keeps a fresh checker for every phase", () => {

@@ -410,10 +410,11 @@ test('PUB P24: A1 a standing answer never settles a goal, a credential or the QA
   assert.ok(talk.includes('A standing answer never settles a goal, a credential or the QA sign-off: such a section that reads `not decided` is asked, and a decision only the operator makes that the brief is silent on becomes a Phase 0 `goal` item.'), 'never settles');
 });
 
-test("PUB P24: A1 a plan drawn from a brief names it on its Drawn from line, its keys as Phase 0's credential items one per key by name, and its Sonnet answer recorded with no tier changed", () => {
+test("PUB P24: A1 a plan drawn from a brief names it on its Drawn from line, its keys as Phase 0's credential items one per key by name, and its Sonnet answer a yes that is the operator's ask", () => {
   const shape = between(textOf(PLAN_SKILL), 'The shape of a plan:', '## 5. The critic');
   for (const line of [
-    "- **A plan drawn from a brief** says so on its head's `Drawn from:` line, with the brief's `Build with Sonnet` answer, recorded only: it changes no `Runner tier`.",
+    // Phase 25 slice D: the brief's yes is the operator's ask for the Sonnet builder, no longer an answer recorded only.
+    "- **A plan drawn from a brief** says so on its head's `Drawn from:` line, with the brief's `Build with Sonnet` answer; a `yes` is the operator's ask for the Sonnet builder (below).",
     "and its keys as Phase 0's credential items, one per key, by name and never a value: `P0.<k> credential: the key <KEY_NAME>, for <what it is for>; narrowest scope: <scope>`.",
     "The operator's own `done` on each says it is in place. The page names the brief too.",
   ]) assert.ok(shape.includes(line), line);
@@ -438,7 +439,8 @@ test('PUB P24: A1 a brief whose plan exists is not planned again: refine takes i
 
 // The plan checker on a plan drawn from a brief (the phase contract's line): the brief template filled, the plan template
 // filled as the plan skill's rules give it from that brief (Phase 0 one credential item per key, by name; the brief named
-// on the head's line with its Sonnet answer, and no tier changed by it), and both shipped checkers run on the pair.
+// on the head's line with its Sonnet answer, a yes written as the Sonnet builder line, every phase here on
+// ate:opus-high), and both shipped checkers run on the pair.
 function drawnPlan(answers, name) {
   const keys = answers.Keys.flatMap((line) => {
     const key = /^- ([A-Z_][A-Z0-9_]*), for (.+?); narrowest scope: (.+)$/.exec(line);
@@ -452,6 +454,8 @@ function drawnPlan(answers, name) {
   const fill = (line, valueOf) => line.replace(/«([^»]*)»/g, (_, hint) => valueOf(hint, /^- ([^:]+):/.exec(line)?.[1]));
   const head = TODO_TEMPLATE.slice(0, at).split('\n').flatMap((line) => {
     if (line.startsWith('> Drawn from: «')) return [`> Drawn from: BRIEF_${name}.md · Build with Sonnet: ${answers['Build with Sonnet'][0]}`];
+    // Phase 25 slice D: the brief's yes is the operator's ask, so the plan carries the switch line with the brief as its source.
+    if (line.startsWith('- «Sonnet builder')) return answers['Build with Sonnet'][0] === 'yes' ? [`- Sonnet builder: on (from: BRIEF_${name}.md)`] : [];
     if (line.startsWith('- «New packages') || line.startsWith('- «Context rebuild')) {
       const word = line.slice(3, 15);
       return switches.filter((each) => each.startsWith(`- ${word}`)).map((each) => `${each} (from: the operator's answer 11)`);
@@ -476,7 +480,8 @@ function drawnPlan(answers, name) {
       return `${answers.Goal[0]} ${answers['What done looks like'][0]}`;
     })];
   });
-  const block = TODO_TEMPLATE.slice(at).split('\n').map((line) => fill(line, (hint, label) => {
+  // The Touches line is only on a phase on ate:sonnet-builder (Phase 25 slice D): deleted here, as the template says.
+  const block = TODO_TEMPLATE.slice(at).split('\n').filter((line) => !line.startsWith('- «Touches')).map((line) => fill(line, (hint, label) => {
     if (hint === 'n') return '1';
     if (hint === 'title') return 'The work';
     if (label === 'Slice type') return 'vertical: from the data to what the operator sees';
@@ -496,10 +501,11 @@ test("PUB P24: A1 a plan drawn from a brief passes the plan check, Phase 0 namin
     const brief = filledBrief(answers, name);
     const { plan, keys } = drawnPlan(answers, name);
     assert.deepEqual(checkBrief(brief, `BRIEF_${name}.md`), PASSED, name);
-    // Phase 0's credential items are the brief's keys, one each, by name, in its order; a Sonnet yes changes no tier.
+    // Phase 0's credential items are the brief's keys, one each, by name, in its order; a Sonnet yes is the switch line.
     const credentials = plan.split('\n').flatMap((line) => /^ {2}- P0\.\d+ credential: the key ([A-Z_][A-Z0-9_]*),/.exec(line)?.slice(1) ?? []);
     assert.deepEqual(credentials, keys, name);
     assert.ok(!plan.includes('ate:sonnet-high'), name);
+    assert.equal(plan.split('\n').includes(`- Sonnet builder: on (from: BRIEF_${name}.md)`), answers['Build with Sonnet'][0] === 'yes', `${name}: the switch line where the brief says yes`);
     assert.ok(plan.split('\n').includes(`> Drawn from: BRIEF_${name}.md · Build with Sonnet: ${answers['Build with Sonnet'][0]}`), `${name}: the plan names its brief`);
     assert.ok(!/[«»]/.test(plan), `${name}: no placeholder left`);
     inFolder((dir) => {

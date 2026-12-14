@@ -15,6 +15,7 @@ Every requirement and deliverable is finished as soon as possible before the fin
 - «a rule the work must keep: a version, a style, a file never touched» (from: «the goal as typed; the operator's answer, by its number; or a project rule file, by its path»)
 - «New packages: need a yes (fine: <the packages the operator named as fine, comma-separated>) (from: the operator's answer, by its number): only where the operator said so in planning; else delete this line»
 - «Context rebuild: off (from: the operator's answer, by its number): only where the operator said so in planning; else delete this line»
+- «Sonnet builder: on (from: the operator's answer, by its number, or the brief, BRIEF_<NAME>.md): only where the operator asked for it, in planning or in the brief; else delete this line»
 
 ## Out of scope (this list is the definition of done)
 - «a thing that will not be built, so the plan is done without it»
@@ -46,6 +47,7 @@ Every requirement and deliverable is finished as soon as possible before the fin
   - «the work and the reason, one line per item»
 - Executable assertions: «the exact commands and the result a machine can compare: an exit code, printed text»
 - Live behavioral probe: «the behaviour someone can watch; a file that exists does not count»
-- Runner tier: «one of ate:opus-high, ate:opus-xhigh, ate:opus-max, ate:sonnet-high; or inline, only where the operator asked for it»
+- Runner tier: «one of ate:opus-high, ate:opus-xhigh, ate:opus-max, ate:sonnet-high; ate:sonnet-builder, only in a plan with the Sonnet builder line; or inline, only where the operator asked for it»
 - HITL flags: «none; or items separated by "; ", each goal: ..., credential: ... or qa: ...; the last phase ends its line with qa: QA sign-off: what the operator tries»
 - Needs: «phase 0, phase 1, P0.1: every earlier phase by default, plus the Phase 0 ids it uses»
+- «Touches: none: only on a phase on ate:sonnet-builder, which fixes no interface, contract or data shape later phases build on and touches no sign-in, payments or secrets; else delete this line»

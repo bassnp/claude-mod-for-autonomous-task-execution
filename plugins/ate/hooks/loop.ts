@@ -111,8 +111,8 @@ export type RunRecord = {
   recheckPassed?: number
 }
 // The run's switches, as the plan's Constraints set them (DECISIONS 666, 708): the classes reserved for the operator's
-// yes, the packages granted, and the context rebuild's switch.
-export type RunSwitches = { reserve: string[]; grants: string[]; rebuild: boolean }
+// yes, the packages granted, and the context rebuild's switch; and the Sonnet builder's (Phase 25), there only when on.
+export type RunSwitches = { reserve: string[]; grants: string[]; rebuild: boolean; sonnet?: true }
 // A `none` with `wait` is a wait on the operator (design note 4, sections E(4) and G): the open items it waits on and the
 // phases they hold. Without it, a halt.
 export type Next = { kind: 'run'; n: number } | { kind: 'complete' } | { kind: 'none'; waiting: string; wait?: { items: string[]; phases: number[] } }
@@ -2810,6 +2810,8 @@ export type LoopState = {
   claimUncommitted?: ClaimUncommitted | null
   // The rebuild from files at the add-on's own compactions (`rebuild=off` on /ate arm): on unless it is false.
   rebuild?: boolean
+  // The Sonnet builder's switch (`sonnet=on` on /ate arm; Phase 25): the plan's line under Constraints, there only when on.
+  sonnet?: true
   // The rule files a compare found changed in yolo this arming (design note 1, section 0b): a notice, never a halt.
   governanceChanged?: string[]
   // The path the file guards last refused in this run that an unlock may pass, in the unlock's folded form (design note
@@ -2870,8 +2872,8 @@ export type DisarmedRun = Omit<LoopState, 'prints'> & { disarmedAt: number }
 
 // What a restore keeps of a disarmed run (C40): its course (its halt, its ⏸️ gate and the gate's id, its wait on the
 // operator, a ⏳ wake and a usage wait with their times, the API errors counted), its counters, the arm words the run's own
-// words do not set (`validate`, `hours`) and Claude's changes (`reserve` and `rebuild` are the plan's, read at each run:
-// Phase 17 slice F, DECISIONS 666, 708); a checker that was out is made due, so
+// words do not set (`validate`, `hours`) and Claude's changes (`reserve`, `rebuild` and `sonnet` are the plan's, read at
+// each run: Phase 17 slice F, DECISIONS 666, 708; Phase 25); a checker that was out is made due, so
 // its claim is checked again. The restore's arm makes the rest afresh (its epoch, lease, survey, record, arm words and
 // where they came from), and drops what was the disarmed arming's alone: a deferred compaction and its moment, a kept or
 // held kick, an owed go, a held start and answer.
@@ -2881,7 +2883,7 @@ export function restoredCourse(kept: DisarmedRun): Partial<LoopState> {
     memory: _memory, configSeen: _seen, configNotices: _notices, configFrom: _from, run: _run,
     cap: _cap, budget: _budget, budgetPending: _budgetPending, stallMinutes: _stall, timerMinutes: _timer, validatorModel: _model,
     pending, checkerDue, compactDue: _compactDue, moment: _moment, keptKick: _kick, heldStep: _step, goOwed: _go, heldStart: _start,
-    heldAnswer: _answer, disarmedAt: _at, branch: _branch, reserve: _reserve, rebuild: _rebuild, ...course
+    heldAnswer: _answer, disarmedAt: _at, branch: _branch, reserve: _reserve, rebuild: _rebuild, sonnet: _sonnet, ...course
   } = kept
   return { ...course, ...(pending !== null || checkerDue === true ? { checkerDue: true } : {}) }
 }
@@ -3760,8 +3762,10 @@ function answerLines(followUps: { id: string; item: string; used: string; chosen
 }
 
 // The agent names the add-on ships: with the block's own `Runner tier`, the only types the checker's brief prints.
-export const SHIPPED_TIERS = ['ate:opus-high', 'ate:opus-xhigh', 'ate:opus-max', 'ate:sonnet-high']
-// The fifth value a block's `Runner tier` may take (DECISIONS 885 (1)): no agent, but the session itself builds the phase.
+export const SHIPPED_TIERS = ['ate:opus-high', 'ate:opus-xhigh', 'ate:opus-max', 'ate:sonnet-high', 'ate:sonnet-builder']
+// The builder on Sonnet (Phase 25): a phase on it runs only where the plan's Constraints carry the operator's line.
+export const SONNET_BUILDER = 'ate:sonnet-builder'
+// The sixth value a block's `Runner tier` may take (DECISIONS 885 (1)): no agent, but the session itself builds the phase.
 export const INLINE_TIER = 'inline'
 
 // An agent name's shape: short, of letters, digits, colons, underscores and dashes, starting on a letter or a digit.

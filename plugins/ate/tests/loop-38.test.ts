@@ -73,7 +73,8 @@ test('PUB P21: A (inline) an inline phase where the session made Agent calls lis
 
 test('PUB P21: A (inline) the tier is read from the block: inline has an agent name\'s shape and is kept', () => {
   expect(L.INLINE_TIER).toBe('inline')
-  expect(L.SHIPPED_TIERS).toEqual(['ate:opus-high', 'ate:opus-xhigh', 'ate:opus-max', 'ate:sonnet-high'])
+  // Phase 25 slice D: the fifth, the builder on Sonnet.
+  expect(L.SHIPPED_TIERS).toEqual(['ate:opus-high', 'ate:opus-xhigh', 'ate:opus-max', 'ate:sonnet-high', 'ate:sonnet-builder'])
   expect(L.tierOf?.('### Phase 1: One\n- Runner tier: inline\n- HITL flags: none')).toBe('inline')
 })
 

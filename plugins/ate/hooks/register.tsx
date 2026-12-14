@@ -15,7 +15,7 @@ import {
   readLedger, refreshPrompt, reserveRequestLines, resolutionOf, restoredCourse, resumeAt, apiErrorWait, API_ERROR_HALT, limitEnd, CHECKER_ERROR_HALT, branchMove, branchHalt, addonMoved, addonUpdate, addonHalt, busyRetry, heldWords, HELD_PRINT, unreadPrint, surveyRefusal, shellNamesLocked, shellReadsOnly, shellUnclear, shellWritesGovernance, stallPrompt, lostPrompt,
   TOOL_ACTS, MACHINE_FORMS, MACHINE_KEYS, MACHINE_STEPS, machineStep, machineValue, noticeLets, SETTING_KEYS, settingEnds, settingStep, settingStop, settingValue, stallIn, untilDue, untilParse, untilSteps, untilText, startsHeadlessClaude, statusLine, tickTake, turnRefusal, compactRetried, COMPACT_RETRIES, unrefreshedPrompt,
   reparked, stopAsked, typedAnswer, uncovered, unparkedBy, utf8Bytes, validatorBrief, verdictOf, VALIDATOR_PROMPT, VERSION_FLOOR, VERSION_TESTED, versionVerdict, walkOf, yoloAllows,
-  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf,
+  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf, SONNET_BUILDER,
   RECHECK_PROMPT, recheckBrief, recheckChecks, recheckCount, recheckVerdictOf, recheckStands, reopenPhase,
 } from './loop'
 import type {
@@ -312,7 +312,7 @@ const VERB_FORMS = ['setup', 'idea [<idea>]', 'plan [<goal>]', 'refine-plan [<NA
 const USAGE = `Usage:\n${VERB_FORMS.map(form => `/ate ${form}`).join('\n')}\nEverything else (pause, resume, stop, a setting) you ask in plain words in the chat; at a halt, type resume.`
 const ARM_USAGE =
   'Usage: /ate arm <ledger path> [validate] [validator=<model>] [cap=<n>] [budget=<tokens|Nk>] ' +
-  '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off]'
+  '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off] [sonnet=on]'
 // The internal skill `/ate plan` starts (design note 1, amendment 4; docs/SPEC.md L-116).
 const PLAN_SKILL = 'ate:ate-plan'
 // The skill `/ate refine-plan` starts by its name (DECISIONS 561, 583).
@@ -5352,7 +5352,9 @@ async function arm(
   const grants = grantWord === undefined ? [] : [...new Set(grantWord.slice('grant='.length).split(',').filter(n => n !== '').map(grantName))]
   // The switch of the rebuild from files at the add-on's own compactions (docs/SPEC.md L-89): on unless `rebuild=off`.
   const rebuildWord = all.find(w => /^rebuild=(on|off)$/.test(w))
-  const options = new Set(['validate', capWord, modelWord, budgetWord, stallWord, timerWord, ...reserveWords, grantWord, rebuildWord])
+  // The Sonnet builder's switch (Phase 25): on only with `sonnet=on`, the plan's line read by `/ate run`.
+  const sonnetWord = all.find(w => w === 'sonnet=on')
+  const options = new Set(['validate', capWord, modelWord, budgetWord, stallWord, timerWord, ...reserveWords, grantWord, rebuildWord, sonnetWord])
   // A word of the shape `name=...` is an option or nothing, never part of the ledger path (docs/SPEC.md L-04, L-05): one
   // that is no option in its exact known form refuses the arm, and so does a second word of a kind that is given once.
   // `rejoin`, the word only the relay sent, refuses it too: the relay went in Phase 17 (DECISIONS 562).
@@ -5360,7 +5362,7 @@ async function arm(
   // A stall= out of 5 to 240 minutes is refused as a timer= out of its range is (Phase 22, polish 71).
   const isRefused = shaped.some(w => !options.has(w)) || (timerWord !== undefined && timerGiven === undefined)
     || (stallMinutes !== undefined && !stallIn(stallMinutes))
-    || ['cap=', 'validator=', 'budget=', 'stall=', 'timer=', 'grant=', 'rebuild='].some(kind => all.filter(w => w.startsWith(kind)).length > 1)
+    || ['cap=', 'validator=', 'budget=', 'stall=', 'timer=', 'grant=', 'rebuild=', 'sonnet='].some(kind => all.filter(w => w.startsWith(kind)).length > 1)
     || all.includes('rejoin')
   const given = all.filter(w => !options.has(w) && !shaped.includes(w)).join(' ')
   if (given === '') return { text: ARM_USAGE }
@@ -5520,6 +5522,7 @@ async function arm(
     ...(config.notices.length === 0 ? {} : { configNotices: config.notices.map(configNotice) }),
     ...(reserve === undefined ? {} : { ...reserving, reservedPending: null }),
     ...(rebuildWord === 'rebuild=off' ? { rebuild: false } : {}),
+    ...(sonnetWord === undefined ? {} : { sonnet: true as const }),
     ...(memory === null ? {} : { memory }),
     ...(run?.restore === undefined ? {} : restoredCourse(run.restore)),
     ...(round === null ? {} : { checkerDue: true, recheck: { round, blanks: 0 } }),
@@ -5776,6 +5779,9 @@ const modeRefusal = (mode: string, again: string, id: string) =>
 // (`reserve=deps`), its `(fine: a, b)` naming those already allowed (`grant=`); `- Context rebuild: off` turns ATE's
 // rebuild after a compaction off (`rebuild=off`). With neither, a run never stops for a package and the rebuild stays on.
 // The words are `arm()`'s to parse (`switchWords`); the run's record keeps what the run last armed with (DECISIONS 708).
+// The Sonnet builder's line (Phase 25), `- Sonnet builder: on (from: <its source>)` in this form only, turns on its
+// switch (`sonnet=on`); with none, the switches are as they were before it.
+const SONNET_LINE = /^- Sonnet builder: on \(from: \S.*\)\s*$/
 function planSwitches(plan: string): RunSwitches {
   const lines = plan.split(/\r?\n/)
   const from = lines.findIndex(line => /^## Constraints\s*$/.test(line))
@@ -5785,21 +5791,27 @@ function planSwitches(plan: string): RunSwitches {
   const written = (packages === undefined ? '' : /\(fine: ([^)]*)\)/.exec(packages)?.[1] ?? '').split(',').map(each => each.trim()).filter(each => /^[^\s,()]+$/.test(each))
   // Each name as the grant file keys it (`grantName`), once (DECISIONS 711 (a)): `zod@3` is `zod` everywhere.
   const fine = [...new Set(written.map(grantName))]
-  return { reserve: packages === undefined ? [] : ['deps'], grants: fine, rebuild: !section.some(line => line.startsWith('- Context rebuild: off')) }
+  return {
+    reserve: packages === undefined ? [] : ['deps'], grants: fine, rebuild: !section.some(line => line.startsWith('- Context rebuild: off')),
+    ...(section.some(line => SONNET_LINE.test(line)) ? { sonnet: true as const } : {}),
+  }
 }
 function switchWords(switches: RunSwitches): string[] {
   return [
     ...(switches.reserve.length === 0 ? [] : [`reserve=${switches.reserve.join(',')}`]),
     ...(switches.reserve.length === 0 || switches.grants.length === 0 ? [] : [`grant=${switches.grants.join(',')}`]),
     ...(switches.rebuild ? [] : ['rebuild=off']),
+    ...(switches.sonnet === true ? ['sonnet=on'] : []),
   ]
 }
 // The switches in the reply's words; a record from before them armed with none (`/ate run` passed no switch then).
 const NO_SWITCHES: RunSwitches = { reserve: [], grants: [], rebuild: true }
-const switchText = (switches: RunSwitches) =>
-  `${switches.reserve.includes('deps') ? `new packages need a yes${switches.grants.length === 0 ? '' : ` (fine: ${switches.grants.join(', ')})`}` : 'new packages need no yes'}, the context rebuild ${switches.rebuild ? 'on' : 'off'}`
+// The Sonnet builder is named only where `sonnet` says so: a change in which either side has it on.
+const switchText = (switches: RunSwitches, sonnet = false) =>
+  `${switches.reserve.includes('deps') ? `new packages need a yes${switches.grants.length === 0 ? '' : ` (fine: ${switches.grants.join(', ')})`}` : 'new packages need no yes'}, the context rebuild ${switches.rebuild ? 'on' : 'off'}` +
+  (sonnet ? `, the Sonnet builder ${switches.sonnet === true ? 'on' : 'off'}` : '')
 const sameSwitches = (a: RunSwitches, b: RunSwitches) =>
-  JSON.stringify([[...a.reserve].sort(), [...a.grants].sort(), a.rebuild]) === JSON.stringify([[...b.reserve].sort(), [...b.grants].sort(), b.rebuild])
+  JSON.stringify([[...a.reserve].sort(), [...a.grants].sort(), a.rebuild, a.sonnet === true]) === JSON.stringify([[...b.reserve].sort(), [...b.grants].sort(), b.rebuild, b.sonnet === true])
 
 async function runCommand(
   $: EngineInterface, args: string, origin: string, firstPrompt = false, asked: string | null = null,
@@ -5907,6 +5919,13 @@ async function runCommand(
   // And every phase's Needs: line as the scheduler reads it (L1-2): an item of another shape is refused, not read as no need.
   const needs = needsFault(phases)
   if (needs !== null) return refused('needs', `${planName}: ${needs}`)
+  // And a phase on the Sonnet builder in a plan with no Sonnet builder line (Phase 25): only the operator's ask adds it,
+  // and the plan check refuses the tier without it; a plan no check passed is refused here, where the switch is read.
+  const unasked = planSwitches(plan).sonnet === true ? undefined : phases.find(phase => tierOf(phase.block) === SONNET_BUILDER)
+  if (unasked !== undefined) {
+    return refused('sonnet', `${planName}: phase ${unasked.n} is on ${SONNET_BUILDER}, and the plan's ## Constraints carry no line ` +
+      "- Sonnet builder: on (from: <the operator's answer, by its number, or the brief>); only the operator's ask adds it")
+  }
   // The record: there (a resume), or none, or set aside by `reset`. One that cannot be read is check 10's.
   const recordPath = `${root}/.ate/${recordName(name)}`
   let held: RunRecord | null = null
@@ -6004,7 +6023,8 @@ async function runCommand(
   const now = switchedFrom === null ? null : await load($)
   if (switchedFrom === null || now === null || !now.armed || now.run !== name) return armed
   await log($, { event: 'run-switches-changed', run: name, before: switchedFrom, after: switches })
-  return { ...armed, text: `${armed.text}\nThe plan's switches changed since this run last armed: before, ${switchText(switchedFrom)}; now, ${switchText(switches)}.` }
+  const sonnet = switchedFrom.sonnet === true || switches.sonnet === true
+  return { ...armed, text: `${armed.text}\nThe plan's switches changed since this run last armed: before, ${switchText(switchedFrom, sonnet)}; now, ${switchText(switches, sonnet)}.` }
 }
 
 // A budget an `/ate run` left pending (design note 2, item 6): set at the first main-loop turn's end that reaches the

@@ -163,8 +163,9 @@ test("PUB P5: the checker fails the other field lines' forms: Slice type, Runner
   assert.equal(phase1(slice, '### Phase 1: The adder\n- Slice type: horizontal'), 'Phase 1: PASS');
   for (const tier of ['opus-high', 'ate:opus-high, ate:sonnet-high', 'ate:haiku', '']) {
     assert.deepEqual([tier, phase1(PHASE_1_PROBE, PHASE_1_PROBE.replace('ate:opus-high', tier))],
-      // Rewritten for Phase 21 slice A (DECISIONS 885 (1)): the refusal's list of allowed values names inline too.
-      [tier, 'Phase 1: FAIL: Runner tier must be one of ate:opus-max, ate:opus-xhigh, ate:opus-high, ate:sonnet-high, inline']);
+      // Rewritten for Phase 21 slice A (DECISIONS 885 (1)): the refusal's list of allowed values names inline too; and for
+      // Phase 25 slice D: the Sonnet builder.
+      [tier, 'Phase 1: FAIL: Runner tier must be one of ate:opus-max, ate:opus-xhigh, ate:opus-high, ate:sonnet-high, ate:sonnet-builder, inline']);
   }
   for (const tier of ['ate:opus-max', 'ate:opus-xhigh', 'ate:sonnet-high']) {
     assert.equal(phase1(PHASE_1_PROBE, PHASE_1_PROBE.replace('ate:opus-high', tier)), 'Phase 1: PASS');
@@ -354,7 +355,7 @@ test("PUB P7 S7p2: a finding whose fix would add a rule not traced to the goal, 
   assert.ok(response.includes("A finding whose fix would add a rule not traced to the goal, an answer or a rule file, under Constraints or in a phase's notes, is declined whatever its severity, with that reason under Critic in `PLANNING.md`."), 'the decline and its reason');
 });
 
-test("PUB P15: L4-O1 the plan checker's tier names are the loop's shipped tiers: one set of four, in two files", () => {
+test("PUB P15: L4-O1 the plan checker's tier names are the loop's shipped tiers: one set of five, in two files", () => {
   // Both lists are read as text: the checker does not export its list, and Node loads no hooks module.
   const namesIn = (file, pattern) => {
     const list = pattern.exec(readFileSync(file, 'utf8'));
@@ -363,18 +364,18 @@ test("PUB P15: L4-O1 the plan checker's tier names are the loop's shipped tiers:
   };
   const checker = namesIn(CHECKER, /^const TIERS = \[([^\]]*)\];$/m);
   const loop = namesIn(fileURLToPath(new URL('../hooks/loop.ts', import.meta.url)), /^export const SHIPPED_TIERS = \[([^\]]*)\]$/m);
-  assert.equal(checker.length, 4);
+  assert.equal(checker.length, 5);
   assert.deepEqual(checker, loop);
 });
 
-test('PUB P21: A the plan check accepts Runner tier inline beside the four agent types, and still refuses any other value, its list naming inline', () => {
+test('PUB P21: A the plan check accepts Runner tier inline beside the five agent types, and still refuses any other value, its list naming inline', () => {
   const phase1 = (tier) => linesOf(changed(PHASE_1_PROBE, PHASE_1_PROBE.replace('ate:opus-high', tier)))[1];
   assert.equal(phase1('inline'), 'Phase 1: PASS');
   // Only the exact word: inline is no agent type, and no other spelling of it is a tier.
   for (const tier of ['Inline', 'inline-ish', 'ate:inline', 'inline, ate:opus-high', 'opus-high']) {
-    assert.deepEqual([tier, phase1(tier)], [tier, 'Phase 1: FAIL: Runner tier must be one of ate:opus-max, ate:opus-xhigh, ate:opus-high, ate:sonnet-high, inline']);
+    assert.deepEqual([tier, phase1(tier)], [tier, 'Phase 1: FAIL: Runner tier must be one of ate:opus-max, ate:opus-xhigh, ate:opus-high, ate:sonnet-high, ate:sonnet-builder, inline']);
   }
-  // The checker's list of agent types stays four (PUB P15: L4-O1); inline is its own name beside them.
+  // The checker's list of agent types stays five (PUB P15: L4-O1); inline is its own name beside them.
   assert.match(readFileSync(CHECKER, 'utf8'), /^const INLINE_TIER = 'inline';$/m);
 });
 

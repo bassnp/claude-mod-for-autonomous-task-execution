@@ -10,7 +10,7 @@ const NODE_A = {
 }
 const ARM_USAGE_A =
   'Usage: /ate arm <ledger path> [validate] [validator=<model>] [cap=<n>] [budget=<tokens|Nk>] ' +
-  '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off]'
+  '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off] [sonnet=on]'
 
 // The legacy options and a NODE.json at the root: a session that was a tree's node before this slice. Its start lists
 // no child tool, runs no 5 s node timer and writes no `tree-off` line.

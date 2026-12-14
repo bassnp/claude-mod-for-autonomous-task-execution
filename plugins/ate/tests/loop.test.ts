@@ -4937,7 +4937,7 @@ describe('decisions reserved for the operator (engine)', () => {
   const GONE_WORD = ['operator', 'opus'].join('=')
   const USAGE_P2 =
     'Usage: /ate arm <ledger path> [validate] [validator=<model>] [cap=<n>] [budget=<tokens|Nk>] ' +
-    '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off]'
+    '[stall=<5-240 minutes>] [timer=<1-1440 minutes>] [reserve=deps] [grant=<names, comma-separated>] [rebuild=off] [sonnet=on]'
   // The usage text an unknown verb gets: the six commands, one per line (written out here, not read from the code).
   // Rewritten for Phase 17 slice E (DECISIONS 561, 573 (3)): none with required words; Phase 24 slice A2 (DECISIONS 938):
   // `/ate idea` the sixth, between setup and plan.

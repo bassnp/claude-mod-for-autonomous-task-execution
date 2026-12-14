@@ -24,11 +24,12 @@ function frontOf(text) {
   return fields;
 }
 
-test("PUB P4: the agent team is exactly four files, each name its file's, each model and effort as declared, the researcher's tools exactly the five", () => {
+test("PUB P4: the agent team is exactly five files, each name its file's, each model and effort as declared, the researcher's tools exactly the five", () => {
   const names = readdirSync(AGENTS).sort();
-  assert.deepEqual(names, ['opus-high.md', 'opus-max.md', 'opus-xhigh.md', 'sonnet-high.md']);
+  // Phase 25 slice D: the fifth, the builder on Sonnet.
+  assert.deepEqual(names, ['opus-high.md', 'opus-max.md', 'opus-xhigh.md', 'sonnet-builder.md', 'sonnet-high.md']);
   const declared = {
-    'opus-max': ['opus', 'max'], 'opus-xhigh': ['opus', 'xhigh'], 'opus-high': ['opus', 'high'], 'sonnet-high': ['sonnet', 'high'],
+    'opus-max': ['opus', 'max'], 'opus-xhigh': ['opus', 'xhigh'], 'opus-high': ['opus', 'high'], 'sonnet-high': ['sonnet', 'high'], 'sonnet-builder': ['sonnet', 'high'],
   };
   for (const file of names) {
     const text = readFileSync(`${AGENTS}/${file}`, 'utf8');

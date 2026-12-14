@@ -18,11 +18,20 @@ import { BRIEF_FILE, checkBrief } from '../ate-idea/check-brief.mjs';
 const HEADING = /^### Phase (\d+): (.+)$/;
 // A field line: at column 0, `- <Label>: <value>`. A label that is not one of these is no field line.
 const FIELD = /^- ([A-Za-z][A-Za-z /]*?):(.*)$/;
-const LABELS = ['Slice type', 'Expected duration', 'Scope / Why', 'Prerequisites', 'Approved choice categories', 'Executable assertions', 'Live behavioral probe', 'Runner tier', 'HITL flags', 'Needs'];
+const LABELS = ['Slice type', 'Expected duration', 'Scope / Why', 'Prerequisites', 'Approved choice categories', 'Executable assertions', 'Live behavioral probe', 'Runner tier', 'HITL flags', 'Needs', 'Touches'];
 const CONTRACT = ['Executable assertions', 'Live behavioral probe'];
-const TIERS = ['ate:opus-max', 'ate:opus-xhigh', 'ate:opus-high', 'ate:sonnet-high'];
-// A Runner tier's fifth value beside the four agent types (DECISIONS 885 (1)): no agent; the session builds the phase.
+const TIERS = ['ate:opus-max', 'ate:opus-xhigh', 'ate:opus-high', 'ate:sonnet-high', 'ate:sonnet-builder'];
+// A Runner tier's sixth value beside the five agent types (DECISIONS 885 (1)): no agent; the session builds the phase.
 const INLINE_TIER = 'inline';
+// The builder on Sonnet (Phase 25): a phase on it passes only in a plan whose `## Constraints` carry the operator's line
+// in this form, its source after `from:`; never on Phase 0; only with `- Touches: none`; and only where its block names
+// no word of `OPUS_WORDS`. An error on the side of Opus costs money; one on the side of Sonnet costs trust.
+const SONNET_BUILDER = 'ate:sonnet-builder';
+const SONNET_LINE = /^- Sonnet builder: on \(from: \S.*\)\s*$/;
+const SONNET_FORM = "- Sonnet builder: on (from: <the operator's answer, by its number, or the brief>)";
+// A trust boundary (sign-in, payments, secrets) or a data shape's change, as whole words in any letter case. A word list
+// is coarse and errs to Opus: a word in a file name or a negation counts too.
+const OPUS_WORDS = /\b(?:sign[- ]?ins?|log-?ins?|o?auth(?:entic\w*|ori[sz]\w*)?|passwords?|payments?|checkouts?|billing|stripe|webhooks?|secrets?|tokens?|keys?|credentials?|encrypt\w*|migrat\w*|schemas?)\b/gi;
 // What a contract line may not be, after trimming and in any letter case.
 const EMPTY_WORDS = ['', 'none', 'n/a', 'na', 'tbd', 'todo', 'unknown', '-', '—'];
 const ITEM = /^\s*- P0\.(\d+) (credential|goal): (\S.*)$/;
@@ -93,7 +102,7 @@ export function checkPlan(text) {
   lines.forEach((line, i) => {
     const heading = fenced.has(i) ? null : HEADING.exec(line);
     if (heading !== null) {
-      open = { n: Number(heading[1]), fields: {}, items: [], reasons: [], dates: [] };
+      open = { n: Number(heading[1]), fields: {}, items: [], reasons: [], dates: [], text: [] };
       phases.push(open);
     } else if (!fenced.has(i) && line.startsWith('#')) {
       open = null;
@@ -105,11 +114,22 @@ export function checkPlan(text) {
     if (owner !== null && !fenced.has(i)) {
       for (const found of line.replace(CODE_SPAN, ' ').matchAll(DATE)) if (!VERB_MAY.test(found[0])) owner.dates.push(`line ${i + 1}: ${found[0]}`);
     }
+    // The block's own lines, its heading to the next heading, for the Sonnet builder's words.
+    if (open !== null) open.text.push(line);
     if (open === null || heading !== null) return;
     const field = FIELD.exec(line);
     if (field !== null && LABELS.includes(field[1])) (open.fields[field[1]] ??= []).push(field[2].trim());
     const item = ITEM.exec(line);
     if (item !== null) open.items.push(Number(item[1]));
+  });
+  // The operator's switch for the Sonnet builder, under `## Constraints` as the add-on reads it (`planSwitches`): a line
+  // there that starts as it does and is not in its form is a fault of the plan's head, so Phase 0's.
+  const from = lines.findIndex((line) => /^## Constraints\s*$/.test(line));
+  const to = from < 0 ? -1 : lines.findIndex((line, k) => k > from && /^## /.test(line));
+  const constraints = from < 0 ? [] : lines.slice(from + 1, to < 0 ? undefined : to);
+  const sonnetOn = constraints.some((line) => SONNET_LINE.test(line));
+  constraints.forEach((line, k) => {
+    if (line.startsWith('- Sonnet builder:') && !SONNET_LINE.test(line)) stray.push(`the Sonnet builder line at line ${from + k + 2} is not ${SONNET_FORM}`);
   });
   if (phases.length === 0) return done([`Phase 0: FAIL: ${['no "### Phase" heading', ...stray].join('; ')}`]);
   phases[0].reasons.unshift(...stray);
@@ -152,6 +172,7 @@ export function checkPlan(text) {
     }
     const tier = one('Runner tier');
     if (tier !== null && !TIERS.includes(tier) && tier !== INLINE_TIER) reasons.push(`Runner tier must be one of ${[...TIERS, INLINE_TIER].join(', ')}`);
+    if (tier === SONNET_BUILDER) reasons.push(...sonnetReasons(phase, isZero, sonnetOn));
     const flags = one('HITL flags');
     if (flags !== null && flags !== 'none') {
       const bad = hitlItems(flags).find((item) => !HITL_ITEM.test(item));
@@ -165,6 +186,25 @@ export function checkPlan(text) {
     phase.reasons.push(...reasons);
   });
   return done(phases.map((phase) => (phase.reasons.length === 0 ? `Phase ${phase.n}: PASS` : `Phase ${phase.n}: FAIL: ${phase.reasons.join('; ')}`)));
+}
+
+// A phase on the Sonnet builder (Phase 25, rules 2 and 3): only in a plan with the operator's line; never Phase 0; with
+// `- Touches: none`, the planner's word that it fixes no interface, contract or data shape later phases build on and
+// touches no trust boundary; and with no word of `OPUS_WORDS` in its block, its Touches line left out.
+function sonnetReasons(phase, isZero, on) {
+  const reasons = [];
+  if (!on) reasons.push(`Runner tier ${SONNET_BUILDER} needs the line ${SONNET_FORM} under ## Constraints, and only the operator's ask adds it`);
+  if (isZero) reasons.push(`Phase 0 is never on ${SONNET_BUILDER}: it stays on an Opus tier`);
+  const touches = phase.fields.Touches ?? [];
+  if (touches.length === 0) {
+    reasons.push(`no Touches line: a phase on ${SONNET_BUILDER} says - Touches: none, that it fixes no interface, contract or data shape later phases build on and touches no sign-in, payments or secrets`);
+  } else if (touches.length > 1) reasons.push(`Touches line appears ${touches.length} times`);
+  else if (touches[0] !== 'none') reasons.push(`Touches: ${touches[0]}: a phase that fixes an interface, a contract or a data shape later phases build on, or touches sign-in, payments or secrets, stays on an Opus tier`);
+  const words = [...new Set((phase.text.filter((line) => !line.startsWith('- Touches:')).join('\n').match(OPUS_WORDS) ?? []).map((word) => word.toLowerCase()))];
+  if (words.length > 0) {
+    reasons.push(`its block names ${words.join(', ')}: a phase that touches sign-in, payments, secrets or a data shape stays on an Opus tier; move it to one, or rewrite the line where the word means none of these`);
+  }
+  return reasons;
 }
 
 // A Needs: value: `none`, or `phase <m>` (an earlier phase) and `P0.<k>` (a Phase 0 id that exists), joined with ", ".
