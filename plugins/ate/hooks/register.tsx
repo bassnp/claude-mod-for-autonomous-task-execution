@@ -4636,10 +4636,10 @@ async function chatAnswers($: EngineInterface, shown: LoopView | null): Promise<
 // The operator's plain message in the session that holds the run (design note 4, section E(2); DECISIONS, 2026-10-18):
 // while the run waits on the operator and exactly one goal, credential or qa item is open, it answers that item through
 // the answer's one step, `via: 'message'` (a goal any words, redacted, its first 2,000 characters; a credential or a qa
-// only done or skip). Any other message answers nothing, and its text is kept nowhere as an answer and not logged: with
-// any item open, one included, no line names a command, and `toClaude` is handed ATE's line for below the message
-// (`openLine`; C04). Where it answered, the item's id and the rows it unparked (their
-// kick then carries it), else null. A typed `resume` never comes here while the run waits or is halted on a 🔵.
+// only done or skip), a stop request never (Phase 24, VK-1). Any other message answers nothing, and its text is kept
+// nowhere as an answer and not logged: with any item open, one included, no line names a command, and `toClaude` is
+// handed ATE's line for below the message (`openLine`; C04). Where it answered, the item's id and the rows it unparked
+// (their kick then carries it), else null. A typed `resume` never comes here while the run waits or is halted on a 🔵.
 async function messageAnswer($: EngineInterface, loop: LoopState, text: string, via: string, toClaude?: (line: string) => void): Promise<{ id: string; unparked: number[] } | null> {
   let held: Backlog | null
   try {
@@ -4650,7 +4650,9 @@ async function messageAnswer($: EngineInterface, loop: LoopState, text: string, 
   }
   let open = held?.items.filter(item => item.status === 'open') ?? []
   const waiting = open.filter(item => WAITING_KINDS.includes(item.kind))
-  const only = held !== null && waitsOnOperator(loop) && waiting.length === 1 ? waiting[0] : undefined
+  // A message that asks to stop the run (`stopAsked`) answers no item, at a pause that reads as waiting on the operator
+  // too, where neither stop guard of the message's path runs first (Phase 24, VK-1).
+  const only = !stopAsked(text) && held !== null && waitsOnOperator(loop) && waiting.length === 1 ? waiting[0] : undefined
   // A goal message past the cap answers with its first 2,000 characters, redacted first (DECISIONS, 2026-10-18 (c)).
   const words = only?.kind === 'goal' ? redact(text.trim()).slice(0, ANSWER_TEXT_CAP) : text
   const checked = only === undefined ? null : answerChecks(only, words)
