@@ -316,7 +316,7 @@ test('PUB P24: A1 the idea skill asks one question a round, hardest to undo firs
   for (const line of [
     '**A round is one question,** on one section the idea leaves open, hardest to undo first',
     'your recommended option first, marked as recommended, with its reason in a few words',
-    'Settle from the idea and the project what they make plain, and ask nothing the idea already answers.',
+    'Take from the idea what it says and from the project only what its files show (§4), and ask nothing the idea already answers.',
     '**An idea that answers every section is written straight to the brief, with no question.**',
     'A goal, a key and what the operator tries at the end are never settled for them: only their own answer, or `not decided`.',
   ]) assert.ok(text.includes(line), line);
@@ -392,7 +392,7 @@ test("PUB P24: A1 the plan skill asks only what the brief leaves open, and with 
   const talk = between(textOf(PLAN_SKILL), '## 3. The talk, in rounds', '## 4. Draft the plan');
   for (const line of [
     '- **Ask only what the brief leaves open.**',
-    "record each the plan rests on as a MADE row of `DECISIONS.md` in the brief's words, its author `operator (BRIEF_<NAME>.md)`, and ask only what it leaves open: a section that reads `not decided`, and, where its answer for what it is silent on is `ask me`, what it does not say.",
+    "record each the plan rests on as a MADE row of `DECISIONS.md` in the brief's words, its author `operator (BRIEF_<NAME>.md)`, and ask only what it leaves open: a section, or a key's purpose or scope, that reads `not decided`, and, where its answer for what it is silent on is `ask me`, what it does not say.",
     "Where that answer is `take the recommended option`, ask nothing the brief does not forbid you to settle (a section that reads `not decided` forbids it): settle each question it is silent on with your recommended option, record it as a MADE row whose author is `planner: the brief's standing answer`, and cite that row wherever the plan uses the choice.",
   ]) assert.ok(talk.includes(line), line);
 });
@@ -512,4 +512,76 @@ test("PUB P24: A1 a plan drawn from a brief passes the plan check, Phase 0 namin
     });
   }
   assert.deepEqual(drawnPlan(SHOP, 'SHOP').keys, ['STRIPE_SECRET_KEY', 'SUPABASE_SECRET_KEY']);
+});
+
+// Phase 24, attempt 2, slice R1: the brief holds only what the operator said. Attempt 1's live probe saw a session ask
+// one question and write sections the operator never gave, a key's scope and a deadline among them, which planning then
+// recorded as the operator's answers. The idea skill's words that forbid it stand where the talk is described (§3) and
+// where the brief is written (§4); the template and the brief check agree on a key line whose purpose or scope reads
+// `not decided`, which planning asks.
+const TALK = ['## 3. The talk, one question a round', '## 4. Write the brief, then check it'];
+const WRITE = ['## 4. Write the brief, then check it', '## 5. The end: one stop, one click'];
+const ideaPart = ([from, to]) => between(textOf(IDEA_SKILL), from, to);
+
+test("PUB P24: A1 the idea skill writes every line of the brief from its three sources, the operator's words, a fact the project shows or not decided, where it writes the brief", () => {
+  const write = ideaPart(WRITE);
+  for (const line of [
+    "- **Every line of the brief has one of three sources:** the operator's own words, put in the line's form with nothing added (the idea as typed, or their answer to a question you asked); a fact the project shows (its stack from its package or build files, the name it already uses for a key the operator named or picked, a style reference only where the idea or an answer points at it); or `not decided`.",
+    "a section, or a key's purpose or scope, with none of those sources reads `not decided`.",
+  ]) assert.ok(write.includes(line), line);
+  assert.ok(!textOf(IDEA_SKILL).includes('make plain'), 'no section is settled from what the idea and the project make plain');
+});
+
+test("PUB P24: A1 the idea skill never writes its recommendation as an answer: an option to pick, in the brief only by the operator's pick", () => {
+  assert.ok(ideaPart(WRITE).includes('Your own recommendation is never written as an answer.'), 'where the brief is written');
+  assert.ok(ideaPart(TALK).includes('**The recommended option** fits the idea and the project best. It is an option to pick, never an answer: it enters the brief only when the operator picks it.'), 'where the talk is described');
+});
+
+test('PUB P24: A1 the idea skill never fills a section unasked: a section left open is asked or reads not decided, and to stop asking early it writes not decided', () => {
+  const talk = ideaPart(TALK);
+  for (const line of [
+    "- **Never fill a section unasked.** A section the idea does not answer and the project's files do not show is asked, in the order above, or it reads `not decided`.",
+    'To stop asking early, write `not decided` for each section not yet asked: planning asks those.',
+    // The round's order, and its last question, stay.
+    'then the deadline, the hours, the small choices, the switches, Sonnet, and the answer for where the brief is silent.',
+  ]) assert.ok(talk.includes(line), line);
+});
+
+test("PUB P24: A1 a deadline or a key's scope the operator never gave reads not decided, never none set, as soon as possible", () => {
+  assert.ok(ideaPart(WRITE).includes("So a deadline the operator never gave reads `not decided`, never `none set, as soon as possible`; a key's scope they never gave reads `narrowest scope: not decided`."), 'the worked contrast');
+});
+
+test("PUB P24: A1 a named key's purpose and scope are asked or read not decided, and a key the operator did not name is never written unasked", () => {
+  const talk = ideaPart(TALK);
+  for (const line of [
+    '- **Keys.** A key the operator named is listed, and its purpose and its narrowest scope are asked too, or read `not decided` in its line.',
+    "A key the operator did not name is never written unasked: the names the stack needs are a question's recommended option, and each enters the brief only by the operator's pick.",
+  ]) assert.ok(talk.includes(line), line);
+});
+
+test("PUB P24: A1 the idea skill's paste line stands alone on the turn's last line, never inside a sentence", () => {
+  const text = textOf(IDEA_SKILL);
+  const end = text.slice(Math.max(0, text.indexOf('## 5. The end: one stop, one click')));
+  assert.ok(text.includes('## 5. The end: one stop, one click'), 'the end has its section');
+  assert.ok(end.includes("The paste line stands alone as the turn's last line, nothing before or after it on that line: never inside a sentence."), 'alone on its line');
+});
+
+test('PUB P24: A1 a key line whose purpose or scope reads not decided passes the brief check, as a program too, as the template says, and planning asks it', () => {
+  assert.ok(BRIEF_TEMPLATE.includes("«one line per key in the form above, its name in an environment variable's shape, and not decided for a purpose or a scope you have not given; for no key, write: none»"), "the template's key guidance");
+  const open = [
+    '- STORE_KEY_ID, for the access key id of the upload; narrowest scope: not decided',
+    '- STORE_SECRET, for not decided; narrowest scope: not decided',
+    '- STORE_BUCKET, for not decided; narrowest scope: names the one bucket only',
+  ];
+  const text = withAnswer('Keys', open);
+  assert.deepEqual(checkBrief(text, 'BRIEF_SHOP.md'), PASSED);
+  for (const line of open) assert.deepEqual(checkBrief(withAnswer('Keys', [line])), PASSED, line);
+  inFolder((dir) => {
+    writeFileSync(join(dir, 'BRIEF_SHOP.md'), text);
+    const program = run(PLAN_CHECKER, join(dir, 'BRIEF_SHOP.md'));
+    assert.deepEqual([program.status, program.stdout], [0, 'Brief: PASS\n']);
+  });
+  // Planning asks such a part, as it asks a section that reads not decided.
+  const talk = between(textOf(PLAN_SKILL), '## 3. The talk, in rounds', '## 4. Draft the plan');
+  assert.ok(talk.includes("ask only what it leaves open: a section, or a key's purpose or scope, that reads `not decided`,"), 'planning asks it');
 });
