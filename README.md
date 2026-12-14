@@ -64,7 +64,7 @@ Four views of ATE's band, captured live from Claude Code in the classic Windows 
 
 `/ate plan` talks the work through with you, reads your project and writes the plan and its ledger, drawn as a page for your yes. Where a brief, `BRIEF_<NAME>.md`, stands at your project's root, it reads that first and asks only what the brief leaves open; `/ate idea` writes one from your idea, for any kind of project, keys named and never their values. Then each turn builds one phase, test first, and ends.
 
-*In Claude Code:* ATE's idea, planning and phase skills, started by its six commands or by your plain words; a builder agent builds each phase, or the session itself a small phase the plan marks `inline` at your ask.
+*In Claude Code:* ATE's idea, planning and phase skills, started by its six commands or by your plain words; a builder agent, one of the five ATE ships, builds each phase, on Opus unless you ask for Sonnet on ordinary phases, or the session itself a small phase the plan marks `inline` at your ask.
 
 </td>
 <td width="50%" valign="top">

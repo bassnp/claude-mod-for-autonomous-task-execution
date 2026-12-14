@@ -13,6 +13,10 @@ and the status block's two markers in place. The look is the same for every plan
 3. **Who does what, from start to finish?** Swim lanes.
 4. **How does one cycle of the work run?** One flow, drawn once, named in words after.
 5. **What exists after each part?** Each phase's result, with its check written as statements the reader could test.
+   Where the plan's Constraints carry `- Sonnet builder: on (from: …)`, each phase also says who builds it, from its
+   `Runner tier`: `built by the Sonnet builder`, `built by Opus` (an `ate:opus-` tier) or `built by the main session`
+   (`inline`); and where the page shows what the operator set, it names that line with its source. A plan without the
+   line is drawn exactly as before.
 6. **What does the finished thing look like?** The system, its screens, its main flows.
 7. **What can move the deadline, and how do I tell the work is on plan?** And what is still open, in its own list.
 

@@ -78,14 +78,15 @@ ATE adds limits only; it never approves anything in your place. A refusal starts
 
 ## 8. The agent team
 
-Four agents come with ATE. Dispatch by the shape of the work: one builder at a time; researchers and critics fan out.
+Five agents come with ATE. Dispatch by the shape of the work: one builder at a time; researchers and critics fan out.
 
 - `ate:opus-high`: the default builder. Standard phases, surgical edits, docs. Every runner that changes the codebase starts here.
 - `ate:opus-xhigh`: the design-critical builder. An interface, a contract or a data shape that later work would have to undo rather than extend; a retry whose earlier failure deeper reasoning explains.
 - `ate:opus-max`: the hardest work, and the critic of a large plan (a small plan's critic is on `ate:opus-high`).
+- `ate:sonnet-builder`: a builder on Sonnet, off by default. Only for a phase whose block names it, in a plan whose Constraints carry the operator's `- Sonnet builder: on (from: …)` line; never your own choice.
 - `ate:sonnet-high`: the researcher. Read-only retrieval, research and recon. It has no shell and no file-writing tool, so untrusted pages are read inside it and nothing it finds can act.
 
-The checker of a phase is none of these four. It is ATE's own `ate:validator`, at `xhigh` effort, spawned by ATE at your claim: briefed from the plan's phase text and the diff, never from the builder's reasoning, it runs the checks and ends with a verdict. The final re-check (§4) is ATE's own `ate:recheck`. You dispatch neither.
+The checker of a phase is none of these five. It is ATE's own `ate:validator`, at `xhigh` effort, spawned by ATE at your claim: briefed from the plan's phase text and the diff, never from the builder's reasoning, it runs the checks and ends with a verdict. The final re-check (§4) is ATE's own `ate:recheck`. You dispatch neither.
 
 How a phase runs, from the kick to the claim, is the `ate-phase` skill's: ATE starts it at every kick with the phase, the attempt and the cause on one line, and it says who builds (the phase's `Runner tier`), what each brief carries, the red record, the evidence, the handoff and how the turn ends.
 

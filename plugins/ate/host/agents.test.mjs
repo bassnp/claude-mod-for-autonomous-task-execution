@@ -105,8 +105,9 @@ test("PUB P6 S5a: the ate-phase skill makes the dispatch the first act after rea
   for (const line of [
     'The dispatch is your first act after reading, however small the phase looks.',
     "You never write the phase's code or tests yourself: two commands and one file are still the builder's.",
-    "The builder is the agent the block's `Runner tier` line names: `ate:opus-high`, `ate:opus-xhigh` or `ate:opus-max`.",
-    "the Agent tool with `subagent_type` set to the block's `Runner tier` value as written",
+    // Phase 25 slice F2: the Sonnet builder joins the list, and the call names the builder, the kick line's winning.
+    "The builder is the agent the block's `Runner tier` line names: `ate:opus-high`, `ate:opus-xhigh`, `ate:opus-max`, or `ate:sonnet-builder`",
+    "the Agent tool with `subagent_type` set to that builder's type as written",
     "ATE notes each Agent call of yours and tells its checker whether this attempt's work went through the builder.",
     'One builder at a time, and you control it',
   ]) assert.ok(dispatch.includes(line), line);

@@ -8,7 +8,7 @@ This page is for contributors: how the repo is laid out, how to run its two test
   - `hooks/`: the add-on itself, in TypeScript. `register.tsx` registers the hooks and the `/ate` command; `loop.ts` holds the pure logic; the other files are its parts (the backlog, office hours, setup, the guards' readers and so on).
   - `host/`: ATE's launcher (`launch.mjs`), the finder that starts programs never by bare name (`find.mjs`), the setup helper (`setup-files.mjs`), the pop-up script `toast.ps1`, the tables of cases and copied templates the kit tests load (`*.cases.mjs`), and the host suite's tests (`*.test.mjs`) with their stand-in for `claude` (`fake-claude.mjs`).
   - `skills/`: the internal skills `ate-plan`, `ate-refine-plan`, `ate-phase`, `ate-setup` and `ate-verify-dev-env`.
-  - `agents/`, `rulebook/`: the agent tiers and the rulebook sent with every request.
+  - `agents/`, `rulebook/`: the five agent tiers (`opus-high`, `opus-xhigh`, `opus-max`, `sonnet-builder`, `sonnet-high`) and the rulebook sent with every request.
   - `tests/*.test.ts`: the kit suite, with its shared head and helpers in `tests/kit.ts`.
 
 Every file of the add-on stays under 1 MiB: `claude plugin validate` skips its whole type check while one file is over that. `hooks/register.tsx` is the nearest (927,979 bytes on 2026-12-12); a host test fails where any file of `hooks/` or `tests/` reaches 1 MiB.

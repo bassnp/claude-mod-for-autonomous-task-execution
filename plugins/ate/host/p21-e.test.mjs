@@ -68,7 +68,8 @@ test("PUB P21: E the phase skill has the session build an inline phase itself wi
 test("PUB P21: E the rulebook's agent team says the checker of a phase is ATE's own ate:validator at xhigh effort, spawned by ATE, and neither the rulebook nor opus-max.md calls ate:opus-max the fresh checker of a phase", () => {
   const rulebook = textOf(RULEBOOK);
   const team = section(rulebook, '## 8. The agent team', 'Adapted from GCAAS lite');
-  assert.ok(team.includes("The checker of a phase is none of these four. It is ATE's own `ate:validator`, at `xhigh` effort, spawned by ATE at your claim: briefed from the plan's phase text and the diff, never from the builder's reasoning, it runs the checks and ends with a verdict."), "who checks a phase, and at which effort");
+  // Phase 25 slice F2: the team is five agents (the Sonnet builder), so the count reads five.
+  assert.ok(team.includes("The checker of a phase is none of these five. It is ATE's own `ate:validator`, at `xhigh` effort, spawned by ATE at your claim: briefed from the plan's phase text and the diff, never from the builder's reasoning, it runs the checks and ends with a verdict."), "who checks a phase, and at which effort");
   assert.equal(lineOf(team, '- `ate:opus-max`:'), "- `ate:opus-max`: the hardest work, and the critic of a large plan (a small plan's critic is on `ate:opus-high`).", "§8's line on ate:opus-max");
   assert.ok(!rulebook.includes('fresh checker of a phase'), 'no line of the rulebook calls an agent of the team the fresh checker of a phase');
   const front = /^---\n([\s\S]*?)\n---\n/.exec(textOf(OPUS_MAX));
