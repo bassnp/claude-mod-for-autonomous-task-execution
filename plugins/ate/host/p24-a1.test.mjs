@@ -526,7 +526,7 @@ const ideaPart = ([from, to]) => between(textOf(IDEA_SKILL), from, to);
 test("PUB P24: A1 the idea skill writes every line of the brief from its three sources, the operator's words, a fact the project shows or not decided, where it writes the brief", () => {
   const write = ideaPart(WRITE);
   for (const line of [
-    "- **Every line of the brief has one of three sources:** the operator's own words, put in the line's form with nothing added (the idea as typed, or their answer to a question you asked); a fact the project shows (its stack from its package or build files, the name it already uses for a key the operator named or picked, a style reference only where the idea or an answer points at it); or `not decided`.",
+    "- **Every line of the brief has one of three sources:** the operator's own words, put in the line's form with nothing added (the idea as typed, or their answer to a question you asked); a fact the project shows (its stack from its package or build files, the name it already uses for a key the operator named or picked, a style reference only where the idea or an answer points at it, and `none` for the stack or the style reference where §1 says nothing applies); or `not decided`.",
     "a section, or a key's purpose or scope, with none of those sources reads `not decided`.",
   ]) assert.ok(write.includes(line), line);
   assert.ok(!textOf(IDEA_SKILL).includes('make plain'), 'no section is settled from what the idea and the project make plain');
@@ -649,4 +649,35 @@ test("PUB P24: A1 the plan skill asks a key's open purpose or scope of that key 
 test('PUB P24: A1 the plan skill asks one pick a question, never a question with several picks, and an option the operator did not pick is never written into the plan', () => {
   const talk = planPart(PLAN_TALK);
   for (const line of [ONE_PICK, 'What the operator did not pick is not in the plan: an option left unpicked is never written as scope, as out of scope, or as a choice.']) assert.ok(talk.includes(line), line);
+});
+
+// 2026-12-14, Phase 24 attempt 3, slice R2, after validator 5 (its F-B, R-1, R-2 and N-5): `none` for the stack or the
+// style reference is a fact of the kind of work, and for the keys, the switches and what is out the operator's answer;
+// each section is gone through before the brief is written; planning records each answer at once; a picked list is
+// written as its items.
+test("PUB P24: A1 the idea skill writes none for the stack or the style reference with no question where nothing applies, and none for the keys, the switches or what is out only by the operator's answer, its source rule naming it", () => {
+  const text = textOf(IDEA_SKILL);
+  const kind = "No section is for a website alone: where nothing applies, the stack and the style reference read `none` (work with no stack, or no look to follow), written with no question, as a fact of the kind of work; the keys, the switches and what is out read `none` only by the operator's answer, whose recommended option may be `none`.";
+  assert.ok(between(text, '## 1. Any kind of project', '## 2. Read first').includes(kind), kind);
+  assert.ok(!text.includes('and so may the keys, the switches and what is out'), 'the keys, the switches and what is out are never none unasked');
+  const source = 'a style reference only where the idea or an answer points at it, and `none` for the stack or the style reference where §1 says nothing applies)';
+  assert.ok(ideaPart(WRITE).includes(source), source);
+});
+
+test('PUB P24: A1 the idea skill goes through the thirteen sections one by one before it writes the brief, asking any with no source, never writing not decided itself', () => {
+  const step = "- **Before you write, go through the thirteen sections one by one.** Each has the operator's words (the idea, or an answer), a fact the project shows, or `none` by §1; a section with none of these is asked now (§3), unless the operator told you to stop asking. `not decided` is never yours to write.";
+  // The first step where the brief is written.
+  assert.ok(ideaPart(WRITE).includes(`## 4. Write the brief, then check it\n\n${step}\n`), step);
+});
+
+test("PUB P24: A1 the plan skill records each answer at once, its MADE row and its round, before the next round and before the plan is drawn, a brief's open part's answer in a row of its own", () => {
+  const record = "Record each answer as a MADE row in `DECISIONS.md` in the operator's words, numbered as its row, and each round, as asked and answered, under Questions and answers in `PLANNING.md`. Write both at once, before the next round is asked and before the plan is drawn; an answer to a brief's open part gets a row of its own, beside the brief's rows.";
+  assert.ok(planPart(PLAN_TALK).includes(record), record);
+});
+
+test("PUB P24: A1 a picked list is written as its items, never its label: the option's own text holds the list, in the idea skill and in the plan skill", () => {
+  const idea = "picked as one. The option's own text holds the list's items, and the brief holds the items of the picked list, one line each where its form asks it, never a label that stands for them.";
+  assert.ok(ideaPart(TALK).includes(idea), idea);
+  const plan = "picked as one. The option's own text holds the list's items, and the plan and its MADE row hold the items of the picked list, one line each where the form asks it, never a label that stands for them. What the operator did not pick";
+  assert.ok(planPart(PLAN_TALK).includes(plan), plan);
 });
