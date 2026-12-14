@@ -80,7 +80,9 @@ const RUN_WORDS: Record<PageRun, string[]> = {
 
 // The status block, from the run's record at `at` (an ISO time), its backlog items and the run's own state: one line
 // of where the run stands, then one row per phase with its mark and its note, in the kit's table.
-export function pageStatus(record: RunRecord, at: string, items: ItemState[] = [], run: PageRun = 'going'): string {
+// `builders` (Phase 25, rule 5): who builds each phase, by its number, in `builderWords`' words, given only with the
+// Sonnet builder's switch on; each goes after its row's note.
+export function pageStatus(record: RunRecord, at: string, items: ItemState[] = [], run: PageRun = 'going', builders: ReadonlyMap<number, string> = new Map()): string {
   const total = record.phases.length
   const done = record.phases.filter(phase => phase.status === 'done').length
   const open = holdsComplete(items)
@@ -98,7 +100,7 @@ export function pageStatus(record: RunRecord, at: string, items: ItemState[] = [
   const rows = record.phases.map(phase => {
     const mark = PAGE_MARKS[phase.status] ?? PAGE_MARKS.pending
     return `<tr><th scope="row"><span class="tbl-id">Phase ${phase.n}</span>${escapeHtml(phase.title)}</th>` +
-      `<td><span class="mark ${mark.cls}">${mark.word}</span></td><td>${noteOf(phase)}</td></tr>`
+      `<td><span class="mark ${mark.cls}">${mark.word}</span></td><td>${[noteOf(phase), builders.get(phase.n) ?? ''].filter(each => each !== '').join(' · ')}</td></tr>`
   })
   return [
     `<p class="txt">As of <span class="date">${pageTime(at)}</span>: ${words.join(' ')}</p>`,

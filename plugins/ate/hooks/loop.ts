@@ -3116,11 +3116,13 @@ export function compactRetried(message: string): boolean {
 // backlog's count (`backlogCount`, design note 4, section J), empty for a run with no backlog file.
 // Its first line is the bold header (design note 5, B1; DECISIONS 2026-10-22, the replies' first line only): `head`, the
 // look's header of the run, where the reply is about one; `ATE · not armed` where none is armed. The rest keeps its words.
-export function statusLine(state: LoopState | null, rows: number | null, ledger: string, attempt: number | null = null, backlog = '', head = ''): string {
+// `builder` is who builds the phase in hand (`builderWords`, Phase 25), given only for an armed run with the Sonnet
+// builder's switch on: after the phase's place, or nothing.
+export function statusLine(state: LoopState | null, rows: number | null, ledger: string, attempt: number | null = null, backlog = '', head = '', builder = ''): string {
   if (state === null) return '**ATE · not armed**'
   const count = rows === null ? 'an unknown count (the ledger cannot be read)' : String(rows)
   const tried = attempt !== null && attempt > 1 ? ` (try ${attempt})` : ''
-  const where = `phase ${state.baseline === null ? '?' : String(state.baseline)}${tried} of ${count}`
+  const where = `phase ${state.baseline === null ? '?' : String(state.baseline)}${tried} of ${count}${builder === '' ? '' : `, ${builder}`}`
   // Each settings file the run's reader could not read (S13e-6; Phase 12's study: the status line names the file), as
   // the run keeps its notices; keys not read are named in Settings alone. A halt gives its reason first, so no file reads
   // as the reason (V13-276).
@@ -3781,6 +3783,16 @@ export function phaseBuilder(phase: PhaseRecord, sonnet: boolean): string | null
   const tier = tierOf(phase.snapshot?.block ?? null)
   if (tier !== SONNET_BUILDER) return tier
   return sonnet && phase.movedUp === undefined ? SONNET_BUILDER : OPUS_BUILDER
+}
+
+// Who builds a phase in the screens' words (Phase 25, rule 5: `/ate status` and the plan page, with the switch on), read
+// from `phaseBuilder` alone: none where it names no builder the words have (no block, `ate:sonnet-high`, another type).
+export function builderWords(phase: PhaseRecord, sonnet: boolean): string {
+  const builder = phaseBuilder(phase, sonnet)
+  if (builder === SONNET_BUILDER) return 'built by the Sonnet builder'
+  if (builder === OPUS_BUILDER && phase.movedUp !== undefined) return `moved up to Opus from try ${phase.movedUp}`
+  if (builder?.startsWith('ate:opus-') === true) return 'built by Opus'
+  return builder === INLINE_TIER ? 'built by the main session' : ''
 }
 
 // A FAIL recorded on phase `n` (`failPhase`) moves it up where its try was the Sonnet builder's and its FAILs since the last

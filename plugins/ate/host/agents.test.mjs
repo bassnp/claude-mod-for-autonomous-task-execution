@@ -48,20 +48,22 @@ test("PUB P4: the agent team is exactly five files, each name its file's, each m
 
 // Settings' fixed rows (DECISIONS 2026-10-28): `ROLES` in hooks/dash.ts, read as text, each row its agent file's model and
 // effort, so an edit to an agent file fails here until Settings follows, and an edit to `ROLES` until the file follows.
-test("PUB P10 S10ab-2 agent files: Settings' eight fixed rows, dash.ts's ROLES, are their agent files' model and effort, opus-max.md for all three of its rows", () => {
+test("PUB P10 S10ab-2 agent files: Settings' nine fixed rows, dash.ts's ROLES, are their agent files' model and effort, opus-max.md for all three of its rows", () => {
   const dash = readFileSync(`${ADDON}hooks/dash.ts`, 'utf8');
   const literal = /^const ROLES: \[string, string, string\]\[\] = \[\n([\s\S]*?)\n\]$/m.exec(dash);
   assert.ok(literal, "dash.ts holds the literal `const ROLES: [string, string, string][] = [` … `]`");
   const rows = [...literal[1].matchAll(/\['([^']*)', '([^']*)', '([^']*)'\]/g)].map(row => row.slice(1));
   // Phase 17 slice N (DECISIONS 732 (B) (6), 727 (B) (3)): the plan's critic and refine's attacker each have a row for a
-  // small plan (opus-high) and one for a large plan (opus-max), so the fixed rows are eight.
-  assert.equal(rows.length, 8, `ROLES holds exactly eight rows of ['name', 'model', 'effort']: ${JSON.stringify(rows)}`);
+  // small plan (opus-high) and one for a large plan (opus-max); Phase 25 slice F1 adds the Sonnet builder's row after the
+  // three Opus builders (sonnet-builder.md), so the fixed rows are nine.
+  assert.equal(rows.length, 9, `ROLES holds exactly nine rows of ['name', 'model', 'effort']: ${JSON.stringify(rows)}`);
   const files = {
     Builder: 'opus-high', 'Builder for design work': 'opus-xhigh', 'Builder for the hardest work': 'opus-max',
+    'Sonnet builder, only if asked': 'sonnet-builder',
     'Plan critic, small plan': 'opus-high', 'Plan critic, large plan': 'opus-max', 'Refine attacker, small plan': 'opus-high', 'Refine attacker, large plan': 'opus-max',
     Researcher: 'sonnet-high',
   };
-  assert.deepEqual(rows.map(([name]) => name), Object.keys(files), "ROLES names the eight fixed rows in Settings' order");
+  assert.deepEqual(rows.map(([name]) => name), Object.keys(files), "ROLES names the nine fixed rows in Settings' order");
   for (const [name, model, effort] of rows) {
     const front = frontOf(readFileSync(`${AGENTS}/${files[name]}.md`, 'utf8'));
     assert.deepEqual([model, effort], [front.model, front.effort], `${name}: ${files[name]}.md's model and effort`);

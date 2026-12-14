@@ -10109,18 +10109,23 @@ describe('PUB P10 S10l: the six tabs, the footer and the panes', () => {
     const role = (name: string, model: string, effort: string) => `${`  ${name}`.padEnd(32)}${model.padEnd(10)}${effort}`
     // Rebased for Phase 22 (polish 44, 59): the dotted rows first, then the more settings' fold, then the roles table
     // behind its own fold, the final re-check's row under the Checker's; the roles fold opened is read paged 3 rows down.
+    // Phase 25 slice F1: the table is one row taller (the Sonnet builder's), so its last row, the final re-check's, is read
+    // one row further down.
     const roles = body({ fold: 'roles', offset: 3 })
+    const rolesEnd = body({ fold: 'roles', offset: 4 }).at(-1)
     const rows = [' Compact at ··········· 300k  compacts past this', ' Max restarts ········· 30  stops a looping run',
       ' Wake if idle for ····· 20 min  wakes a stalled run', " The checker's model ·· opus  checks each phase's end"]
-    expect([shut, open.slice(4), off.find(row => row.startsWith(' Yolo')), roles.slice(2)]).toEqual([
+    expect([shut, open.slice(4), off.find(row => row.startsWith(' Yolo')), roles.slice(2), rolesEnd]).toEqual([
       [...rows, '▸ 3 more settings', '▸ roles and models'],
       [" Auto-answer after ···· 1 h  takes Claude's pick", ' Office hours ········· not set  when pop-ups may come', ' Yolo ················· on  may edit rule files',
         '▴ fewer settings', '▸ roles and models'],
       ' Yolo ················· off  may edit rule files',
       ['▴ roles and models', `${'  ROLE'.padEnd(32)}${'MODEL'.padEnd(10)}EFFORT`, role('Main', '—', '—'), role('Builder', 'opus', 'high'),
-        role('Builder for design work', 'opus', 'xhigh'), role('Builder for the hardest work', 'opus', 'max'), role('Plan critic, small plan', 'opus', 'high'),
+        role('Builder for design work', 'opus', 'xhigh'), role('Builder for the hardest work', 'opus', 'max'),
+        // Phase 25 slice F1: the Sonnet builder's row after the three Opus builders.
+        role('Sonnet builder, only if asked', 'sonnet', 'high'), role('Plan critic, small plan', 'opus', 'high'),
         role('Plan critic, large plan', 'opus', 'max'), role('Refine attacker, small plan', 'opus', 'high'), role('Refine attacker, large plan', 'opus', 'max'),
-        role('Researcher', 'sonnet', 'high'), role('Checker', 'opus', 'xhigh'), role('Final re-check', 'opus', 'high')],
+        role('Researcher', 'sonnet', 'high'), role('Checker', 'opus', 'xhigh')], role('Final re-check', 'opus', 'high'),
     ])
   })
 

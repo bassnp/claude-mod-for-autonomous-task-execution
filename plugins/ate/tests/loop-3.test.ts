@@ -10565,6 +10565,8 @@ describe('PUB P8 S8a: the backlog store, the raise and the needs (part 1)', () =
   const HEAD_2 = `${'  ROLE'.padEnd(32)}${'MODEL'.padEnd(10)}EFFORT`
   const FIXED_2 = [
     role2('Builder', 'opus', 'high'), role2('Builder for design work', 'opus', 'xhigh'), role2('Builder for the hardest work', 'opus', 'max'),
+    // Phase 25 slice F1: the Sonnet builder's row after the three Opus builders.
+    role2('Sonnet builder, only if asked', 'sonnet', 'high'),
     // Rewritten for Phase 17 slice N (DECISIONS 732 (B) (6)): the critic and refine's attacker by the plan's size.
     role2('Plan critic, small plan', 'opus', 'high'), role2('Plan critic, large plan', 'opus', 'max'),
     role2('Refine attacker, small plan', 'opus', 'high'), role2('Refine attacker, large plan', 'opus', 'max'), role2('Researcher', 'sonnet', 'high'),

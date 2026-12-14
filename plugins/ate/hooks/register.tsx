@@ -15,7 +15,7 @@ import {
   readLedger, refreshPrompt, reserveRequestLines, resolutionOf, restoredCourse, resumeAt, apiErrorWait, API_ERROR_HALT, limitEnd, CHECKER_ERROR_HALT, branchMove, branchHalt, addonMoved, addonUpdate, addonHalt, busyRetry, heldWords, HELD_PRINT, unreadPrint, surveyRefusal, shellNamesLocked, shellReadsOnly, shellUnclear, shellWritesGovernance, stallPrompt, lostPrompt,
   TOOL_ACTS, MACHINE_FORMS, MACHINE_KEYS, MACHINE_STEPS, machineStep, machineValue, noticeLets, SETTING_KEYS, settingEnds, settingStep, settingStop, settingValue, stallIn, untilDue, untilParse, untilSteps, untilText, startsHeadlessClaude, statusLine, tickTake, turnRefusal, compactRetried, COMPACT_RETRIES, unrefreshedPrompt,
   reparked, stopAsked, typedAnswer, uncovered, unparkedBy, utf8Bytes, validatorBrief, verdictOf, VALIDATOR_PROMPT, VERSION_FLOOR, VERSION_TESTED, versionVerdict, walkOf, yoloAllows,
-  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf, SONNET_BUILDER, phaseBuilder, builderMoved, OPUS_BUILDER, INLINE_TIER,
+  cycleCleared, cycleCounted, cycleHalt, cycleHandoffLine, cycleKept, CYCLE_HALT, CYCLE_HANDOFF, tierOf, SONNET_BUILDER, phaseBuilder, builderMoved, builderWords, OPUS_BUILDER, INLINE_TIER,
   RECHECK_PROMPT, recheckBrief, recheckChecks, recheckCount, recheckVerdictOf, recheckStands, reopenPhase,
 } from './loop'
 import type {
@@ -2669,13 +2669,26 @@ async function pageWritten($: EngineInterface, loop: LoopState, record: RunRecor
   if (refused !== null) return skipped('not-own', refused)
   pageRunShown = pageRunKey(loop)
   const before = await readOwn($, path)
-  const written = rewriteStatus(before, pageStatus(record, await isoNow($), items, pageRunOf(loop)))
+  const written = rewriteStatus(before, pageStatus(record, await isoNow($), items, pageRunOf(loop), await pageBuilders($, loop, record)))
   if (written.page === null) return skipped(written.reason, written.text)
   // Its "As of" minute alone changed is no change (`sameMarks`; review B-3-1): the page stays as it was.
   if (!written.changed || sameMarks(before, written.page)) return
   const page = written.page
   await busyTried($, () => $.fs.write(path, page))
   await update($, pageStale, () => true)
+}
+
+// Who builds each phase on the plan page's block (Phase 25, rule 5), only with the Sonnet builder's switch on: each row
+// with its block as the plan has it now (the page is the plan's), its moved-up mark the record's. None where the plan
+// cannot be read, and none with the switch off, where the plan is not read for it.
+async function pageBuilders($: EngineInterface, loop: LoopState, record: RunRecord): Promise<Map<number, string>> {
+  if (loop.sonnet !== true || record.plan === null) return new Map()
+  try {
+    const plan = await readOwn($, await planFull($, record.plan))
+    return new Map(record.phases.map(phase => [phase.n, builderWords({ ...phase, snapshot: { block: phaseBlock(plan, phase.n) ?? undefined, print: '', at: '' } }, true)]))
+  } catch {
+    return new Map()
+  }
 }
 
 // The run's own state on the plan page's block (review A-2-3), from the stored loop: not armed is stopped, a pause or
@@ -12791,7 +12804,10 @@ export const register: Register = (on, options) => {
     if (state.armed) void branchOut($, state).then(out => (out ? undefined : ledgerChecked($, state))).catch(noted($, 'the ledger check at status failed'))
     const reading = await readLedgerAt($, state.ledgerPath)
     // The record's attempt of the phase, named past the first (design note 2, item 6); none where it cannot be read.
-    const attempt = await recordFor($, state).then(record => record.phases.find(phase => phase.n === state.baseline)?.attempts ?? null, () => null)
+    const row = await recordFor($, state).then(record => record.phases.find(phase => phase.n === state.baseline) ?? null, () => null)
+    const attempt = row?.attempts ?? null
+    // Who builds it (Phase 25, rule 5), named only in an armed run with the Sonnet builder's switch on.
+    const builder = row !== null && state.armed && state.sonnet === true ? builderWords(row, true) : ''
     // The backlog's count (design note 4, section J), and `BACKLOG.md` rendered from the file again (section B): none where
     // the run has no backlog file, or it cannot be read.
     const backlog = await backlogFor($, state).catch(() => null)
@@ -12805,7 +12821,7 @@ export const register: Register = (on, options) => {
     // A `/resume` away (C23): the run's own conversation, named in the band's words after the header's place.
     const shown = await viewOf($, state)
     const away = typeof shown.away === 'string' ? ` · in conversation ${shown.away}; /resume it` : ''
-    const line = statusLine(state, reading === null ? null : reading.rows.length, await relative($, state.ledgerPath), attempt, backlogCount(backlog), header(shown) + away)
+    const line = statusLine(state, reading === null ? null : reading.rows.length, await relative($, state.ledgerPath), attempt, backlogCount(backlog), header(shown) + away, builder)
     return { text: say($, 'shown', `${line}${yoloChanged(state)}`) }
   }).catch(($, e, next) => commandFailed(later($), e, next))
 

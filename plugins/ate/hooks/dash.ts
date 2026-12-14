@@ -821,11 +821,12 @@ const dotted = (name: string, value: string, hint: string, step?: [string, [bool
       : [X(`  ${source}`, DIM, 'whole'), ...(past === undefined ? [] : [X(`, ${past} past its end`, DIM, 'whole')]), X(` · ${hint}`, DIM, 'whole')]))
 // The fixed rows, each its agent file's `model:` and `effort:` (plugins/ate/agents/). The plan's critic and refine's
 // attacker each go on the tier the plan's size gives (DECISIONS 727 (B) (3), 732 (B) (6)): opus-high for a small plan,
-// opus-max for a large one.
+// opus-max for a large one. The Sonnet builder's row (Phase 25) says it builds only where the operator asked for it.
 // The final re-check's effort (DECISIONS 885 (6)): its agent type's, its spawn line's and its row's in the table.
 export const RECHECK_EFFORT = 'high'
 const ROLES: [string, string, string][] = [
   ['Builder', 'opus', 'high'], ['Builder for design work', 'opus', 'xhigh'], ['Builder for the hardest work', 'opus', 'max'],
+  ['Sonnet builder, only if asked', 'sonnet', 'high'],
   ['Plan critic, small plan', 'opus', 'high'], ['Plan critic, large plan', 'opus', 'max'],
   ['Refine attacker, small plan', 'opus', 'high'], ['Refine attacker, large plan', 'opus', 'max'], ['Researcher', 'sonnet', 'high'],
 ]
