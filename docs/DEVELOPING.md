@@ -7,7 +7,7 @@ This page is for contributors: how the repo is laid out, how to run its two test
 - `plugins/ate/`: the plugin.
   - `hooks/`: the add-on itself, in TypeScript. `register.tsx` registers the hooks and the `/ate` command; `loop.ts` holds the pure logic; the other files are its parts (the backlog, office hours, setup, the guards' readers and so on).
   - `host/`: ATE's launcher (`launch.mjs`), the finder that starts programs never by bare name (`find.mjs`), the setup helper (`setup-files.mjs`), the pop-up script `toast.ps1`, the tables of cases and copied templates the kit tests load (`*.cases.mjs`), and the host suite's tests (`*.test.mjs`) with their stand-in for `claude` (`fake-claude.mjs`).
-  - `skills/`: the internal skills `ate-plan`, `ate-refine-plan`, `ate-phase`, `ate-setup` and `ate-verify-dev-env`.
+  - `skills/`: the internal skills `ate-idea`, `ate-plan`, `ate-refine-plan`, `ate-phase`, `ate-setup` and `ate-verify-dev-env`.
   - `agents/`, `rulebook/`: the five agent tiers (`opus-high`, `opus-xhigh`, `opus-max`, `sonnet-builder`, `sonnet-high`) and the rulebook sent with every request.
   - `tests/*.test.ts`: the kit suite, with its shared head and helpers in `tests/kit.ts`.
 
