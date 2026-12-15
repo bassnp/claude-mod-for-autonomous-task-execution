@@ -82,6 +82,12 @@ test("PUB P25: F2 the known limits name a here-document as an example of the com
   assert.ok(!limits.includes('(one that begins with a here-document, for one)'), 'the class is gone');
 });
 
+test("PUB P25: F2 the known limits say a brief's Build with Sonnet yes is the ask for the Sonnet builder, and count four helper agents with a shell", { skip: DOCS }, () => {
+  const limits = doc('docs/KNOWN_LIMITS.md');
+  assert.ok(limits.includes("A brief's `Build with Sonnet` answer is recorded on the plan's head, and a `yes` is your ask for the Sonnet builder: the plan carries the `Sonnet builder` line, and its ordinary phases go to it."), 'the brief answer');
+  assert.ok(limits.includes("ATE's four helper agents with a shell say a command is plain") && !limits.includes('changes no phase\'s builder'), 'the count and no stale words');
+});
+
 test("PUB P25: F2 the changelog says the plan page's body and the words name the Sonnet builder", { skip: DOCS }, () => {
   const line = doc('docs/CHANGELOG.md').split('\n').find((each) => each.startsWith('- **The screens say who builds each phase:**'));
   assert.ok(line.endsWith(" The plan page's body, drawn for a plan with the line, says the same of each phase and names the line with its source; the rulebook, the phase skill and the docs name the Sonnet builder as ATE's fifth agent."), line);
